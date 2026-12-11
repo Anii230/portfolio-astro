@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactPanel from '../components/ContactPanel';
+import { siteConfig, getProjectBySlug } from '../data/site';
+
+const malwarePublication = getProjectBySlug('malware-detection')?.publication;
+---
+
+<BaseLayout
+  title={`Contact — ${siteConfig.name}`}
+  description="Contact Aniket Gaikwad for software engineering, AI/ML research, backend, and cybersecurity opportunities."
+  canonicalPath="/contact"
+>
+  <section class="border-b border-[var(--border)]">
+    <div class="container-grid py-12 sm:py-16 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="section-index">05 / CONTACT</span>
+        <span class="h-px w-8 bg-[var(--border-strong)]" aria-hidden="true"></span>
+        <span class="eyebrow">Direct Channels &amp; Inquiry</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[var(--text)]">
+        Get in Touch
+      </h1>
+      <p class="max-w-2xl text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">
+        Reach out regarding engineering internships, 2027 graduate software/ML roles, or research collaboration.
+      </p>
+    </div>
+  </section>
+
+  <section class="container-grid py-12 sm:py-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div data-reveal class="lg:col-span-8">
+        <ContactPanel
+          client:load
+          email={siteConfig.email}
+          formEndpoint={siteConfig.formspreeEndpoint}
+        />
+      </div>
+
+      <aside data-reveal class="lg:col-span-4 space-y-6">
+        <div class="border border-[var(--border)] bg-[var(--bg-elevated)]/55 p-6 space-y-4">
+          <p class="eyebrow">Verified Profiles</p>
+          <ul class="space-y-3 text-sm">
+            <li class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+              <span class="font-medium text-[var(--text)]">GitHub</span>
+              <a
+                href={siteConfig.social.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-mono text-xs text-[var(--accent)] hover:underline no-underline"
+              >
+                github.com/Anii230 ↗
+              </a>
+            </li>
+            <li class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+              <span class="font-medium text-[var(--text)]">LinkedIn</span>
+              <a
+                href={siteConfig.social.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-mono text-xs text-[var(--accent)] hover:underline no-underline"
+              >
+                aniket-gaikwad-47ani05 ↗
+              </a>
+            </li>
+            {
+              malwarePublication && (
+                <li class="flex items-center justify-between">
+                  <span class="font-medium text-[var(--text)]">IEEE Xplore</span>
+                  <a
+                    href={malwarePublication}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="font-mono text-xs text-[var(--accent)] hover:underline no-underline"
+                  >
+                    Document 11663974 ↗
+                  </a>
+                </li>
+              )
+            }
+          </ul>
+        </div>
+
+        {
+          siteConfig.resume ? (
+            <div class="border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 space-y-3">
+              <p class="eyebrow">Curriculum Vitae</p>
+              <p class="text-sm text-[var(--text-secondary)]">
+                Download the latest verified PDF resume.
+              </p>
+              <a
+                href={siteConfig.resume}
+                download
+                class="inline-flex items-center gap-2 border border-[var(--accent)] bg-[var(--accent)] px-4 py-2 font-mono text-xs font-medium text-[var(--accent-text)] no-underline hover:bg-[var(--accent-hover)]"
+              >
+                <span>Download Resume (PDF)</span>
+              </a>
+            </div>
+          ) : (
+            <div class="border border-[var(--border)] p-6 space-y-2">
+              <p class="eyebrow">Resume PDF</p>
+              <p class="text-xs leading-relaxed text-[var(--text-muted)]">
+                Resume PDF available upon direct email request at{' '}
+                <a
+                  href={`mailto:${siteConfig.email}?subject=Resume%20Request`}
+                  class="text-[var(--accent)] underline underline-offset-2"
+                >
+                  {siteConfig.email}
+                </a>
+                .
+              </p>
+            </div>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

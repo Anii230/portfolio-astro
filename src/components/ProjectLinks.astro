@@ -1,0 +1,121 @@
+---
+import type { ProjectLinkEntry } from '../data/site';
+
+interface Props {
+  project: ProjectLinkEntry;
+  compact?: boolean;
+  includeCaseStudy?: boolean;
+}
+
+const { project, compact = false, includeCaseStudy = false } = Astro.props;
+
+interface LinkButton {
+  label: string;
+  href: string;
+  variant: 'primary' | 'secondary';
+  external: boolean;
+}
+
+const links: LinkButton[] = [];
+
+if (includeCaseStudy) {
+  links.push({
+    label: 'Case Study',
+    href: `/projects/${project.slug}`,
+    variant: 'primary',
+    external: false,
+  });
+}
+
+if (project.publication) {
+  links.push({
+    label: 'Read Research Paper',
+    href: project.publication,
+    variant: includeCaseStudy ? 'secondary' : 'primary',
+    external: true,
+  });
+}
+
+if (project.demo) {
+  links.push({
+    label: 'Live Demo',
+    href: project.demo,
+    variant: !includeCaseStudy && !project.publication ? 'primary' : 'secondary',
+    external: true,
+  });
+}
+
+if (project.github) {
+  links.push({
+    label: 'View Source',
+    href: project.github,
+    variant: 'secondary',
+    external: true,
+  });
+}
+
+if (project.documentation) {
+  links.push({
+    label: 'Documentation',
+    href: project.documentation,
+    variant: 'secondary',
+    external: true,
+  });
+}
+---
+
+<div class:list={['flex flex-wrap items-center', compact ? 'gap-2' : 'gap-2.5']}>
+  {
+    links.map((item) => (
+      <a
+        href={item.href}
+        target={item.external ? '_blank' : undefined}
+        rel={item.external ? 'noopener noreferrer' : undefined}
+        class:list={[
+          'arrow-link inline-flex items-center gap-1.5 font-mono text-xs font-medium tracking-tight no-underline transition-colors border',
+          compact ? 'px-2.5 py-1.5' : 'px-3.5 py-2',
+          item.variant === 'primary'
+            ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-text)] hover:bg-[var(--accent-hover)] hover:border-[var(--accent-hover)]'
+            : 'border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]',
+        ]}
+      >
+        <span>{item.label}</span>
+        {item.external ? (
+          <svg
+            data-arrow
+            xmlns="http://www.w3.org/2000/svg"
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M7 7h10v10"></path>
+            <path d="M7 17 17 7"></path>
+          </svg>
+        ) : (
+          <svg
+            data-arrow
+            xmlns="http://www.w3.org/2000/svg"
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        )}
+      </a>
+    ))
+  }
+</div>

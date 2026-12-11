@@ -1,0 +1,65 @@
+---
+slug: "waf-homelab"
+title: "WAF Homelab"
+subtitle: "KVM/QEMU Linux virtualization and Docker infrastructure lab built as a reproducible foundation for web application firewall experimentation."
+priority: 6
+role: "Infrastructure & Security Lab Builder"
+timeframe: "2026 — Ongoing"
+stack:
+  - "CachyOS (Host)"
+  - "KVM / QEMU (UEFI)"
+  - "Ubuntu Server 26.04 LTS"
+  - "Docker Engine & Compose"
+  - "OpenSSH"
+  - "virbr0 NAT Networking"
+keyMetrics:
+  - label: "Progress"
+    value: "2 / 9 phases"
+    note: "Lab environment & Docker Engine completed and verified"
+  - label: "VM Allocation"
+    value: "2 vCPU · 4 GB"
+    note: "40 GB thin-provisioned QCOW2 on 16 GB host"
+  - label: "Guest OS"
+    value: "Ubuntu 26.04"
+    note: "Headless LTS Server via OpenSSH CLI"
+  - label: "Current Phase"
+    value: "Phase 3"
+    note: "Preparing OWASP Juice Shop container deployment"
+---
+
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+## 1. Project Overview
+
+**WAF Homelab** (`Anii230/waf-homelab`) is an ongoing hands-on Linux systems administration and defensive web security lab. The goal is to build an isolated, documented virtualized testbed from scratch rather than relying on pre-built cloud sandboxes.
+
+**Important scope distinction:** Per the repository progress tracker, **Phases 1 and 2 (virtualized lab environment and Docker Engine installation) are complete and verified**, while the vulnerable target (OWASP Juice Shop), Nginx reverse proxy, ModSecurity WAF, OWASP Core Rule Set (CRS), and Wazuh SIEM integration are **planned upcoming phases not yet implemented**.
+
+<ArchitectureDiagram slug="waf-homelab" />
+
+## 2. Completed Infrastructure (Verified)
+
+### Phase 1 — Host & KVM/QEMU Virtual Machine (`docs/01-environment.md`)
+
+- **Host Machine:** Running **CachyOS** on an Intel Core i5-9300HF with 16 GB RAM using **KVM/QEMU** for hardware-assisted virtualization.
+- **Target VM Specification:** Provisioned **Ubuntu Server 26.04 LTS** (headless CLI-only server edition) with **UEFI** firmware, **2 vCPUs**, **4 GB RAM**, and **40 GB thin-provisioned QCOW2** storage.
+- **Networking & Access:** Attached to virtual NAT (`virbr0`) and administered exclusively over **OpenSSH** from the host terminal to practice production-like remote Linux server administration (package management, systemd services, log inspection, and network troubleshooting).
+
+### Phase 2 — Official Docker Engine Setup (`docs/02-docker.md`)
+
+- **Official Repository Installation:** Installed Docker CE directly from Docker's official Apt repository rather than Ubuntu's default package stream, installing **Docker Engine**, **Docker CLI**, `containerd`, **Docker Compose**, and **Buildx**.
+- **Verification:** Validated daemon health and registry pull/execution paths via `docker --version`, `docker compose version`, `docker info`, and `docker run hello-world`.
+
+## 3. Planned Roadmap (Not Yet Implemented)
+
+The remaining checklist items tracked in `README.md` define the structured security experimentation roadmap ahead:
+
+1. **OWASP Juice Shop (`[ ]`):** Deploy a deliberately vulnerable web application inside an isolated Docker container on the Ubuntu VM.
+2. **Baseline Attack Demonstration (`[ ]`):** Execute and document unmitigated OWASP Top 10 requests (e.g., SQL injection / XSS probes) before adding a WAF layer so baseline telemetry exists.
+3. **Nginx Reverse Proxy + ModSecurity (`[ ]`):** Place Nginx compiled/configured with ModSecurity in front of Juice Shop to inspect HTTP traffic at the reverse-proxy boundary.
+4. **OWASP Core Rule Set (`[ ]`):** Enable CRS rules, measure blocked vs. false-positive behaviour, and document rule tuning.
+5. **Wazuh Integration (`[ ]`):** Forward container, Nginx, and ModSecurity audit logs to Wazuh for centralized alerting and correlation.
+
+## 4. Engineering Philosophy
+
+Keeping each lab milestone as standalone Markdown documentation (`docs/01-environment.md`, `docs/02-docker.md`) enforces reproducibility and operational clarity—documenting *why* architectural choices (headless Ubuntu Server, official Docker CE repo, thin-provisioned QCOW2) were made before adding higher-level security tooling.

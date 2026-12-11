@@ -1,0 +1,54 @@
+---
+// Accessible theme toggle with no flash, persistent localStorage, and system preference fallback
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  class="group inline-flex items-center gap-2 border border-[var(--border)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] cursor-pointer"
+  aria-label="Toggle colour theme"
+  aria-pressed="false"
+>
+  <span class="relative flex h-3.5 w-3.5 items-center justify-center" aria-hidden="true">
+    <!-- Sun icon (shown when dark mode is active, indicating switch to light) -->
+    <svg
+      data-icon-sun
+      xmlns="http://www.w3.org/2000/svg"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="hidden"
+    >
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2"></path>
+      <path d="M12 20v2"></path>
+      <path d="m4.93 4.93 1.41 1.41"></path>
+      <path d="m17.66 17.66 1.41 1.41"></path>
+      <path d="M2 12h2"></path>
+      <path d="M20 12h2"></path>
+      <path d="m6.34 17.66-1.41 1.41"></path>
+      <path d="m19.07 4.93-1.41 1.41"></path>
+    </svg>
+    <!-- Moon icon (shown when light mode is active, indicating switch to dark) -->
+    <svg
+      data-icon-moon
+      xmlns="http://www.w3.org/2000/svg"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    </svg>
+  </span>
+  <span data-theme-label class="tracking-wider uppercase">Dark</span>
+</button>

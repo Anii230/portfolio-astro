@@ -1,0 +1,178 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectLinks from '../../components/ProjectLinks.astro';
+import CaseStudyRail from '../../components/CaseStudyRail.astro';
+import { getProjectBySlug, getSortedProjects, siteConfig } from '../../data/site';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects');
+  return entries.map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const projectConfig = getProjectBySlug(entry.data.slug);
+if (!projectConfig) {
+  throw new Error(`Missing centralized siteConfig entry for project slug: ${entry.data.slug}`);
+}
+
+const sorted = getSortedProjects();
+const currentIndex = sorted.findIndex((p) => p.slug === entry.data.slug);
+const prevProject = currentIndex > 0 ? sorted[currentIndex - 1] : null;
+const nextProject = currentIndex < sorted.length - 1 ? sorted[currentIndex + 1] : null;
+
+const tocHeadings = headings.filter((h) => h.depth === 2);
+---
+
+<BaseLayout
+  title={`${entry.data.title} — ${siteConfig.name}`}
+  description={entry.data.subtitle}
+  canonicalPath={`/projects/${entry.data.slug}`}
+  ogType="article"
+>
+  <!-- Case Study Header -->
+  <section class="border-b border-[var(--border)]">
+    <div class="container-grid py-12 sm:py-16 space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <a
+          href="/projects"
+          class="inline-flex items-center gap-2 font-mono text-xs text-[var(--text-secondary)] hover:text-[var(--accent)] no-underline"
+        >
+          <span aria-hidden="true">←</span>
+          <span>All Projects</span>
+        </a>
+        <div class="flex items-center gap-2.5 font-mono text-xs">
+          <span class="text-[var(--accent)] font-semibold">{projectConfig.code}</span>
+          <span class="text-[var(--text-muted)]">/</span>
+          <span class="text-[var(--text-secondary)]">{projectConfig.category}</span>
+          <span class="text-[var(--text-muted)]">/</span>
+          <span class="text-[var(--text-muted)]">{entry.data.timeframe}</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-8 min-w-0 space-y-4">
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[var(--text)]">
+            {entry.data.title}
+          </h1>
+          <p class="text-lg sm:text-xl leading-relaxed text-[var(--text-secondary)]">
+            {entry.data.subtitle}
+          </p>
+          <div class="pt-2">
+            <ProjectLinks project={projectConfig} />
+          </div>
+        </div>
+
+        <aside class="lg:col-span-4 min-w-0 border border-[var(--border)] bg-[var(--bg-elevated)]/65 p-5 space-y-3">
+          <div>
+            <p class="eyebrow">Role</p>
+            <p class="text-sm font-semibold text-[var(--text)] mt-0.5">{entry.data.role}</p>
+          </div>
+          <div class="pt-2 border-t border-[var(--border)]">
+            <p class="eyebrow">Status</p>
+            <p class="font-mono text-xs text-[var(--text)] mt-0.5">{projectConfig.status}</p>
+          </div>
+          {entry.data.collaborationNote && (
+            <div class="pt-2 border-t border-[var(--border)]">
+              <p class="eyebrow">Collaboration Scope</p>
+              <p class="text-xs leading-relaxed text-[var(--text-secondary)] mt-0.5">
+                {entry.data.collaborationNote}
+              </p>
+            </div>
+          )}
+          {entry.data.repoVerificationNote && (
+            <div class="pt-2 border-t border-[var(--border)]">
+              <p class="eyebrow">Repository Note</p>
+              <p class="text-xs leading-relaxed text-[var(--text-secondary)] mt-0.5">
+                {entry.data.repoVerificationNote}
+              </p>
+            </div>
+          )}
+        </aside>
+      </div>
+
+      <!-- Verified Key Metrics Strip -->
+      {
+        entry.data.keyMetrics.length > 0 && (
+          <div
+            data-reveal
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-[var(--border)] border border-[var(--border)]"
+          >
+            {entry.data.keyMetrics.map((metric) => (
+              <div class="bg-[var(--bg)] p-4 sm:p-5 space-y-1">
+                <p class="eyebrow">{metric.label}</p>
+                <p class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text)] tabular-nums">
+                  {metric.value}
+                </p>
+                {metric.note && <p class="text-xs text-[var(--text-muted)]">{metric.note}</p>}
+              </div>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- Main Case Study Body + Sticky Rail -->
+  <section class="container-grid py-14 sm:py-18">
+    <div class="case-study-grid">
+      <!-- Rail: collapsible on small screens, sticky on desktop -->
+      <details class="case-study-rail min-w-0 lg:hidden">
+        <summary>Contents &amp; Technology</summary>
+        <div class="case-study-rail-body mt-3">
+          <CaseStudyRail headings={tocHeadings} stack={entry.data.stack} />
+        </div>
+      </details>
+
+      <aside class="hidden min-w-0 lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:block">
+        <CaseStudyRail headings={tocHeadings} stack={entry.data.stack} />
+      </aside>
+
+      <!-- MDX Prose -->
+      <article class="min-w-0 prose-editorial max-w-none">
+        <Content />
+      </article>
+    </div>
+
+    <!-- Priority Sequence Navigation -->
+    <nav
+      aria-label="Adjacent projects"
+      data-reveal
+      class="mt-16 pt-8 border-t border-[var(--border)] grid grid-cols-1 sm:grid-cols-2 gap-4"
+    >
+      <div>
+        {
+          prevProject && (
+            <a
+              href={`/projects/${prevProject.slug}`}
+              class="block border border-[var(--border)] bg-[var(--bg-elevated)]/45 p-5 no-underline hover:border-[var(--accent)] transition-colors"
+            >
+              <span class="eyebrow">← Previous ({prevProject.code})</span>
+              <p class="mt-1 text-base font-bold text-[var(--text)]">{prevProject.name}</p>
+              <p class="font-mono text-xs text-[var(--text-muted)] mt-0.5">{prevProject.category}</p>
+            </a>
+          )
+        }
+      </div>
+      <div>
+        {
+          nextProject && (
+            <a
+              href={`/projects/${nextProject.slug}`}
+              class="block border border-[var(--border)] bg-[var(--bg-elevated)]/45 p-5 no-underline sm:text-right hover:border-[var(--accent)] transition-colors"
+            >
+              <span class="eyebrow">Next ({nextProject.code}) →</span>
+              <p class="mt-1 text-base font-bold text-[var(--text)]">{nextProject.name}</p>
+              <p class="font-mono text-xs text-[var(--text-muted)] mt-0.5">{nextProject.category}</p>
+            </a>
+          )
+        }
+      </div>
+    </nav>
+  </section>
+</BaseLayout>

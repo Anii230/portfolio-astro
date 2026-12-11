@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Aniket Gaikwad monogram">
+  <rect width="64" height="64" fill="#111214" />
+  <rect x="3" y="3" width="58" height="58" fill="none" stroke="#272a31" stroke-width="2" />
+  <rect x="6" y="6" width="8" height="8" fill="#e55e3a" />
+  <text x="32" y="42" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="24" letter-spacing="-1" fill="#f0eee8">AG</text>
+</svg>

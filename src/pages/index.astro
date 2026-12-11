@@ -1,0 +1,540 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectLinks from '../components/ProjectLinks.astro';
+import {
+  siteConfig,
+  getFeaturedProjects,
+  getSortedProjects,
+} from '../data/site';
+
+const featuredProjects = getFeaturedProjects();
+const allProjects = getSortedProjects();
+---
+
+<BaseLayout
+  title={`${siteConfig.name} — Engineering Portfolio`}
+  description={siteConfig.siteDescription}
+  canonicalPath="/"
+>
+  <!-- HERO / EDITORIAL OPENING -->
+  <section class="hero-shell border-b border-[var(--border)]" data-hero>
+    <div class="container-grid flex flex-1 flex-col py-7 sm:py-9 lg:py-10">
+      <!-- Top metadata -->
+      <div
+        class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border)] pb-5"
+        data-hero-meta
+      >
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="section-index">00 / INDEX</span>
+          <span class="h-px w-8 bg-[var(--border-strong)]" aria-hidden="true"></span>
+          <span class="eyebrow">Engineering Portfolio · 2026</span>
+        </div>
+        <p class="font-mono text-xs uppercase tracking-[0.08em] text-[var(--text-secondary)] sm:text-right">
+          Final-Year B.Tech IT<br class="sm:hidden" />
+          <span class="text-[var(--text-muted)]">NMIMS MPSTME · 2024–2027</span>
+        </p>
+      </div>
+
+      <!-- Main editorial statement -->
+      <div class="flex flex-1 flex-col justify-center py-10 sm:py-11 lg:py-9">
+        <div class="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-end xl:gap-10">
+          <div class="xl:col-span-8">
+            <p class="eyebrow mb-4 text-[var(--accent)]" data-hero-meta>
+              {siteConfig.headline}
+            </p>
+            <h1 class="hero-title font-extrabold text-[var(--text)]" data-hero-title>
+              <span class="block sm:inline xl:block">Aniket</span>{' '}
+              <span class="block sm:inline xl:block">Gaikwad</span>
+            </h1>
+          </div>
+
+          <div class="xl:col-span-4 xl:pb-2" data-hero-copy>
+            <p class="eyebrow">Availability</p>
+            <p class="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              Open to final-year engineering internships, 2027 graduate software/ML roles, and
+              applied research collaborations.
+            </p>
+            <p class="mt-3 font-mono text-[11px] text-[var(--text-muted)]">
+              {siteConfig.location} · 2026
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-7 grid grid-cols-1 gap-8 border-t border-[var(--border)] pt-6 lg:grid-cols-12 lg:gap-10">
+          <div class="space-y-4 lg:col-span-7">
+            <p
+              class="max-w-2xl text-lg font-medium leading-[1.5] text-[var(--text-secondary)] sm:text-xl"
+              data-hero-copy
+            >
+              Information Technology engineering student working across <strong class="text-[var(--text)] font-semibold">applied AI/ML research</strong>, <strong class="text-[var(--text)] font-semibold">natural language processing</strong>, <strong class="text-[var(--text)] font-semibold">backend systems</strong>, and <strong class="text-[var(--text)] font-semibold">cybersecurity</strong>.
+            </p>
+
+            <p
+              class="max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base"
+              data-hero-copy
+            >
+              Focused on designing, implementing, and empirically evaluating real software systems—from explainable phishing detection and IEEE-published malware ensemble research to cryptographic CLI tooling and FastAPI data pipelines.
+            </p>
+          </div>
+
+          <div class="flex flex-col justify-end gap-3 lg:col-span-5 lg:items-end" data-hero-cta>
+            <div class="flex flex-wrap gap-3">
+              <a
+                href="/projects"
+                class="arrow-link inline-flex items-center gap-2 border border-[var(--accent)] bg-[var(--accent)] px-4 py-2.5 font-mono text-xs font-medium text-[var(--accent-text)] no-underline transition-colors hover:bg-[var(--accent-hover)]"
+              >
+                <span>Inspect All Projects</span>
+                <span data-arrow aria-hidden="true">→</span>
+              </a>
+              <a
+                href="/experience"
+                class="inline-flex items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 font-mono text-xs font-medium text-[var(--text)] no-underline transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>Research &amp; Credentials</span>
+              </a>
+              <a
+                href="/contact"
+                class="inline-flex items-center gap-2 border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 font-mono text-xs font-medium text-[var(--text-secondary)] no-underline transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+              >
+                <span>Contact</span>
+              </a>
+            </div>
+            <p class="font-mono text-[11px] leading-relaxed text-[var(--text-muted)] lg:max-w-xs lg:text-right">
+              Mumbai-based · Building reproducible systems and honest documentation
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile dossier strip -->
+      <div data-hero-foot>
+        <div
+          aria-label="Profile dossier"
+          class="grid grid-cols-1 gap-px border border-[var(--border)] bg-[var(--border)] sm:grid-cols-2 lg:grid-cols-12"
+        >
+          <div class="bg-[var(--bg)] p-4 sm:p-5 lg:col-span-3">
+            <p class="eyebrow">Education</p>
+            <p class="mt-1.5 text-sm font-semibold text-[var(--text)]">B.Tech Information Technology</p>
+            <p class="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">NMIMS MPSTME · 2024–2027</p>
+            <p class="mt-1 text-xs text-[var(--text-secondary)]">Diploma in IT · 2021–2024</p>
+          </div>
+
+          <div class="bg-[var(--bg)] p-4 sm:p-5 lg:col-span-3">
+            <p class="eyebrow">Peer-Reviewed Output</p>
+            <p class="mt-1.5 text-sm font-semibold text-[var(--text)]">IEEE Xplore Publication</p>
+            <p class="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+              Autoencoder Hybrid Malware Ensemble
+            </p>
+            <p class="mt-1 font-mono text-[11px] text-[var(--text-muted)]">Aug 2026</p>
+          </div>
+
+          <div class="bg-[var(--bg)] p-4 sm:p-5 lg:col-span-3">
+            <p class="eyebrow">Primary Stack</p>
+            <p class="mt-1.5 font-mono text-[11px] leading-relaxed text-[var(--text-secondary)]">
+              Python · PyTorch · Scikit-learn · XGBoost · FastAPI · TypeScript · React · Linux · Docker
+            </p>
+          </div>
+
+          <div class="bg-[var(--bg)] p-4 sm:p-5 lg:col-span-3">
+            <p class="eyebrow">Profiles</p>
+            <div class="mt-1.5 flex flex-col gap-1 font-mono text-xs">
+              <a
+                href={siteConfig.social.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="link-underline w-fit text-[var(--text)] no-underline hover:text-[var(--accent)]"
+              >
+                GitHub ↗
+              </a>
+              <a
+                href={siteConfig.social.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="link-underline w-fit text-[var(--text)] no-underline hover:text-[var(--accent)]"
+              >
+                LinkedIn ↗
+              </a>
+              <a
+                href={`mailto:${siteConfig.email}`}
+                class="link-underline w-fit text-[var(--text-secondary)] no-underline hover:text-[var(--accent)]"
+              >
+                Email
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 font-mono text-[11px] text-[var(--text-muted)]">
+          <p>STATUS / OPEN TO SOFTWARE ENGINEERING, AI/ML &amp; SECURITY ROLES</p>
+          <a
+            href="#work"
+            class="arrow-link inline-flex items-center gap-2 text-[var(--text-secondary)] no-underline transition-colors hover:text-[var(--accent)]"
+          >
+            <span>Scroll to selected work</span>
+            <span data-arrow aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 / SELECTED PROJECTS (EXACT PRIORITY ORDER) -->
+  <section id="work" class="border-b border-[var(--border)]">
+    <div class="container-grid py-14 sm:py-20">
+      <div
+        data-reveal
+        class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-[var(--border)]"
+      >
+        <div class="space-y-2">
+          <p class="section-index">01 / SELECTED SYSTEMS &amp; RESEARCH</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)]">
+            Featured Engineering Work
+          </h2>
+        </div>
+        <div class="flex items-center gap-4">
+          <p class="font-mono text-xs text-[var(--text-muted)] hidden md:block">
+            Ordered intentionally by research &amp; engineering priority
+          </p>
+          <a
+            href="/projects"
+            class="arrow-link inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--accent)] no-underline shrink-0"
+          >
+            <span class="link-underline">All {allProjects.length} projects</span>
+            <span data-arrow aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="divide-y divide-[var(--border)] border-b border-[var(--border)]">
+        {
+          featuredProjects.map((project) => (
+            <article
+              data-reveal
+              class="project-row py-8 md:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start"
+            >
+              <div class="lg:col-span-3 space-y-3">
+                <div class="flex items-center gap-3">
+                  <span class="font-mono text-xs font-semibold text-[var(--accent)] tabular-nums">
+                    {project.code}
+                  </span>
+                  <span class="h-px w-5 bg-[var(--border-strong)]" aria-hidden="true"></span>
+                  <span class="font-mono text-xs text-[var(--text-muted)] tabular-nums">
+                    {project.year}
+                  </span>
+                </div>
+                <div class="space-y-2">
+                  <p class="font-mono text-xs text-[var(--text-secondary)]">{project.category}</p>
+                  <p
+                    class={`inline-block border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+                      project.status === 'In Progress'
+                        ? 'border-[var(--status-progress)]/40 bg-[var(--status-progress-bg)] text-[var(--status-progress)]'
+                        : 'border-[var(--status-verified)]/35 bg-[var(--status-verified-bg)] text-[var(--status-verified)]'
+                    }`}
+                  >
+                    {project.status}
+                  </p>
+                </div>
+              </div>
+
+              <div class="lg:col-span-6 space-y-5">
+                <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text)]">
+                  <a
+                    href={`/projects/${project.slug}`}
+                    class="link-underline text-[var(--text)] no-underline transition-colors hover:text-[var(--accent)]"
+                  >
+                    {project.name}
+                  </a>
+                </h3>
+                <p class="max-w-3xl text-base leading-relaxed text-[var(--text-secondary)]">
+                  {project.summary}
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4 pt-1">
+                  <ProjectLinks project={project} compact={true} includeCaseStudy={true} />
+                </div>
+              </div>
+
+              <div class="lg:col-span-3">
+                {project.image ? (
+                  <figure class="border border-[var(--border)] bg-[var(--bg-elevated)]/65 p-2.5">
+                    <div class="flex aspect-[4/3] items-center justify-center overflow-hidden border border-[var(--border)] bg-[var(--bg)] p-2">
+                      <img
+                        src={project.image.src}
+                        alt={project.image.alt}
+                        width={project.image.width}
+                        height={project.image.height}
+                        loading="lazy"
+                        decoding="async"
+                        class="h-full w-full object-contain"
+                      />
+                    </div>
+                    <figcaption class="mt-2 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                      <span>{project.image.label}</span>
+                      <span class="text-[var(--status-verified)]">Verified</span>
+                    </figcaption>
+                  </figure>
+                ) : (
+                  <div class="h-full border border-[var(--border)] bg-[var(--bg-elevated)]/55 p-4 space-y-3">
+                    <p class="eyebrow">Technical focus</p>
+                    <ul class="flex flex-wrap gap-1.5">
+                      {project.domainTags.map((tag) => (
+                        <li class="border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                          {tag}
+                        </li>
+                      ))}
+                    </ul>
+                    <p class="border-t border-[var(--border)] pt-3 font-mono text-[10px] leading-relaxed text-[var(--text-muted)]">
+                      Verified scope · {project.category}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <!-- Secondary Projects Strip (Priorities 5–7) -->
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {
+          allProjects
+            .filter((p) => !p.featured)
+            .map((project) => (
+              <article
+                data-reveal
+                class="project-row border border-[var(--border)] bg-[var(--bg-elevated)]/45 p-6 flex flex-col justify-between gap-4 transition-colors hover:border-[var(--border-strong)]"
+              >
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-xs font-semibold text-[var(--accent)] tabular-nums">
+                      {project.code} · {project.category}
+                    </span>
+                    <span class="font-mono text-[11px] text-[var(--text-muted)]">{project.status}</span>
+                  </div>
+                  <h3 class="text-lg font-bold tracking-tight text-[var(--text)]">
+                    <a
+                      href={`/projects/${project.slug}`}
+                      class="link-underline text-[var(--text)] no-underline transition-colors hover:text-[var(--accent)]"
+                    >
+                      {project.name}
+                    </a>
+                  </h3>
+                  <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {project.summary}
+                  </p>
+                </div>
+                <ProjectLinks project={project} compact={true} includeCaseStudy={true} />
+              </article>
+            ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 / TECHNICAL DOMAINS -->
+  <section class="border-b border-[var(--border)] bg-[var(--bg-elevated)]/35">
+    <div class="container-grid py-14 sm:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div data-reveal class="lg:col-span-4 space-y-3">
+          <p class="section-index">02 / TECHNICAL DOMAINS</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)]">
+            Core Engineering Stack
+          </h2>
+          <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+            Tools and frameworks applied across published ML research, cryptographic utilities, API services, and Linux infrastructure.
+          </p>
+        </div>
+
+        <div data-reveal class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-px bg-[var(--border)] border border-[var(--border)]">
+          {
+            siteConfig.technicalSkills.map((group) => (
+              <div class="bg-[var(--bg)] p-6 space-y-3">
+                <h3 class="text-sm font-bold tracking-tight text-[var(--text)]">{group.title}</h3>
+                <p class="text-xs leading-relaxed text-[var(--text-muted)]">{group.description}</p>
+                <ul class="flex flex-wrap gap-1.5 pt-1">
+                  {group.items.map((item) => (
+                    <li class="border border-[var(--border)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-xs text-[var(--text-secondary)]">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+          <div class="bg-[var(--bg)] p-6 flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              <p class="eyebrow">Engineering Approach</p>
+              <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+                Reproducible evaluation, transparent error modes, and strict separation between verified implementation and roadmap claims.
+              </p>
+            </div>
+            <a
+              href="/about"
+              class="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-[var(--accent)] hover:underline no-underline"
+            >
+              <span>Read engineering philosophy</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 / RESEARCH, ACHIEVEMENTS & EDUCATION -->
+  <section class="border-b border-[var(--border)]">
+    <div class="container-grid py-14 sm:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <!-- Research & Achievements -->
+        <div class="lg:col-span-7 space-y-6">
+          <div data-reveal class="flex items-end justify-between gap-4 pb-4 border-b border-[var(--border)]">
+            <div class="space-y-1.5">
+              <p class="section-index">03 / RESEARCH &amp; RECOGNITION</p>
+              <h2 class="text-2xl font-bold tracking-tight text-[var(--text)]">
+                Publications &amp; Milestones
+              </h2>
+            </div>
+            <a
+              href="/experience"
+              class="arrow-link inline-flex items-center gap-1.5 font-mono text-xs text-[var(--accent)] no-underline shrink-0"
+            >
+              <span class="link-underline">Full timeline</span>
+              <span data-arrow aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div class="divide-y divide-[var(--border)] border-b border-[var(--border)]">
+            {
+              siteConfig.achievements.slice(0, 5).map((item) => (
+                <div data-reveal class="py-5 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                      {item.date ? `${item.category} · ${item.date}` : item.category}
+                    </span>
+                    <span
+                      class:list={[
+                        'font-mono text-[11px] px-2 py-0.5 border',
+                        item.status === 'Finalist (Top 25)'
+                          ? 'border-[var(--accent)]/45 bg-[var(--accent)]/10 text-[var(--accent)]'
+                          : item.status === 'Round 2'
+                            ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text)]'
+                            : item.status === 'Ongoing'
+                              ? 'border-[var(--status-progress)]/40 bg-[var(--status-progress-bg)] text-[var(--status-progress)]'
+                              : 'border-[var(--status-verified)]/35 bg-[var(--status-verified-bg)] text-[var(--status-verified)]',
+                      ]}
+                    >
+                      {item.status}
+                    </span>
+                  </div>
+                  <h3 class="text-base font-bold text-[var(--text)]">{item.title}</h3>
+                  <p class="text-sm leading-relaxed text-[var(--text-secondary)]">{item.summary}</p>
+                  {item.link && item.linkLabel && (
+                    <div class="pt-1">
+                      <a
+                        href={item.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-mono text-xs text-[var(--accent)] hover:underline no-underline"
+                      >
+                        {item.linkLabel} ↗
+                      </a>
+                    </div>
+                  )}
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Education & Currently Working On -->
+        <div class="lg:col-span-5 space-y-10">
+          <!-- Education -->
+          <div class="space-y-4">
+            <div data-reveal class="pb-4 border-b border-[var(--border)] space-y-1.5">
+              <p class="section-index">04 / EDUCATION</p>
+              <h2 class="text-2xl font-bold tracking-tight text-[var(--text)]">Academic Track</h2>
+            </div>
+            <div class="space-y-4">
+              {
+                siteConfig.education.map((edu) => (
+                  <div
+                    data-reveal
+                    class="border border-[var(--border)] bg-[var(--bg-elevated)]/45 p-5 space-y-2"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs text-[var(--accent)] tabular-nums">
+                        {edu.period}
+                      </span>
+                      <span class="font-mono text-[11px] text-[var(--text-muted)]">{edu.status}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-[var(--text)]">{edu.degree}</h3>
+                    <p class="text-xs font-medium text-[var(--text-secondary)]">{edu.institution}</p>
+                    <p class="text-xs leading-relaxed text-[var(--text-muted)]">{edu.focus}</p>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+
+          <!-- Currently Working On -->
+          <div class="space-y-4">
+            <div data-reveal class="pb-3 border-b border-[var(--border)] space-y-1.5">
+              <p class="section-index">05 / ACTIVE WORK</p>
+              <h2 class="text-xl font-bold tracking-tight text-[var(--text)]">Currently Working On</h2>
+            </div>
+            <ul class="space-y-3">
+              {
+                siteConfig.currentlyWorkingOn.map((item) => (
+                  <li data-reveal class="border-l-2 border-[var(--accent)] pl-4 py-1 space-y-1">
+                    <a
+                      href={item.href}
+                      class="text-sm font-semibold text-[var(--text)] hover:text-[var(--accent)] no-underline"
+                    >
+                      {item.label} →
+                    </a>
+                    <p class="text-xs leading-relaxed text-[var(--text-secondary)]">{item.detail}</p>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 / CONTACT CALLOUT -->
+  <section>
+    <div class="container-grid py-14 sm:py-20">
+      <div
+        data-reveal
+        class="border border-[var(--border-strong)] bg-[var(--bg-elevated)]/65 p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+      >
+        <div class="lg:col-span-8 space-y-3">
+          <p class="section-index">06 / CONTACT</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text)]">
+            Open to Software Engineering, AI/ML &amp; Security Roles
+          </h2>
+          <p class="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] max-w-2xl">
+            Available for final-year engineering internships, full-time graduate roles (2027), and applied research collaborations.
+          </p>
+        </div>
+        <div class="lg:col-span-4 flex flex-wrap lg:justify-end gap-3">
+          <a
+            href="/contact"
+            class="inline-flex items-center gap-2 border border-[var(--accent)] bg-[var(--accent)] px-4 py-2.5 font-mono text-xs font-medium text-[var(--accent-text)] no-underline hover:bg-[var(--accent-hover)]"
+          >
+            <span>Get in Touch</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href={`mailto:${siteConfig.email}`}
+            class="inline-flex items-center gap-2 border border-[var(--border-strong)] bg-[var(--bg)] px-4 py-2.5 font-mono text-xs font-medium text-[var(--text)] no-underline hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            <span>{siteConfig.email}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

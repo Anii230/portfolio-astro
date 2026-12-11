@@ -1,0 +1,114 @@
+---
+slug: "phishprint"
+title: "PhishPrint"
+subtitle: "Explainable two-stage detection and generator attribution for LLM-authored Business Email Compromise (BEC) emails."
+priority: 1
+role: "Lead ML Researcher & Developer"
+timeframe: "2026"
+stack:
+  - "Python"
+  - "XGBoost"
+  - "Scikit-learn"
+  - "Sentence Transformers (all-MiniLM-L6-v2)"
+  - "SHAP TreeExplainer"
+  - "spaCy & NLTK"
+  - "Gradio (Hugging Face Spaces)"
+keyMetrics:
+  - label: "Controlled Dataset"
+    value: "328 emails"
+    note: "164 Enron legitimate + 164 LLM-generated BEC"
+  - label: "Fused Vector Dim"
+    value: "5,404"
+    note: "20 stylometric + 5,000 TF-IDF + 384 SBERT"
+  - label: "External Benchmark Recall"
+    value: "73.55%"
+    note: "Independent Dube BEC-2 set (276 emails)"
+  - label: "Attribution Classes"
+    value: "3 LLMs"
+    note: "Llama 3 8B, Mistral 7B, Phi-3 Mini"
+repoVerificationNote: "The public GitHub repository currently holds a README stub while the complete inference pipeline, SHAP visualizers, and model cards are deployed on the live Hugging Face Space (models stored in a private Hugging Face repo)."
+---
+
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+## 1. Project Overview
+
+**PhishPrint** investigates an asymmetric problem in modern email security: Business Email Compromise (BEC) attacks written with large language models. Unlike traditional credential phishing that relies on malicious URLs, spoofed attachments, or clumsy phrasing, LLM-generated BEC emails read like routine executive or vendor requests.
+
+The system is structured as a **two-stage explainable pipeline**:
+
+1. **Stage 1 — Binary BEC Detection:** Classifies an email as `BEC` or `Legitimate` with an estimated probability (`>= 0.5` threshold) and computes both feature-group SHAP shares and top-10 individual feature attributions.
+2. **Stage 2 — Generator Attribution (BEC only):** For emails flagged as BEC, predicts which of three local/open-weight generators—**Llama 3 8B**, **Mistral 7B**, or **Phi-3 Mini**—most closely matches the text, comparing stylometric-only, TF-IDF-only, SBERT-only, and fused models.
+
+## 2. Problem Statement & Motivation
+
+Conventional email filters lean heavily on link reputation, attachment sandboxing, and domain authentication (SPF/DKIM/DMARC). Compromised accounts or lookalike partner threads executing social engineering requests—such as urgent wire transfers or confidential payroll changes—often contain **no payload or URL to block**.
+
+When attackers adopt instruction-tuned LLMs, surface-level grammar heuristics break down. At the same time, security analysts require **interpretable evidence** rather than an opaque probability score: knowing *whether* a decision was driven by semantic intent, lexical n-grams, or structural writing style directly informs triage and research into model-specific artifacts.
+
+<ArchitectureDiagram slug="phishprint" />
+
+## 3. Dataset Construction
+
+To study LLM-authored BEC under controlled conditions without confounding HTML boilerplate or link artifacts, the training corpus was constructed as a balanced **328-sample dataset**:
+
+| Split / Source | Samples | Composition & Notes |
+| --- | --- | --- |
+| Legitimate Baseline | 164 | Selected from the Enron email corpus |
+| Generated BEC Corpus | 164 | Synthesized across **Llama 3 8B**, **Mistral 7B**, and **Phi-3 Mini** |
+| **Total Controlled Set** | **328** | Balanced 50/50 binary split for detection + 3-class generator labels |
+| External Validation | 276 | Independent **Dube BEC-2** benchmark (out-of-distribution recall check) |
+
+Keeping the corpus balanced at 164 legitimate and 164 generated BEC emails isolates linguistic, structural, and semantic signals from class-imbalance shortcuts during cross-validation.
+
+## 4. Hybrid Feature Representation
+
+Rather than relying exclusively on dense transformer embeddings or sparse keyword counts, PhishPrint concatenates three complementary views into a single **5,404-dimensional vector** for Stage 1 detection:
+
+### A. Stylometric Features (20 dimensions)
+
+Extracted deterministically and standardized via `StandardScaler` (`stylometric_scaler.pkl`), the Stage 1 stylometric extractor captures structural and surface cues:
+
+- **Length & volume:** `chars`, `word_count`, `sentence_count`, `avg_sentence_length`, `avg_word_length`
+- **Lexical variety & casing:** `unique_word_ratio`, `uppercase_count`, `lowercase_count`, `uppercase_ratio`
+- **Character & formatting counts:** `digit_count`, `digit_ratio`, `punctuation_count`, `punctuation_ratio`, `whitespace_count`, `whitespace_ratio`, `newline_count`, `paragraph_count`
+- **Pragmatic & contact markers:** `exclamation_count`, `question_count`, `email_url_count` (combined email address and URL regex matches)
+
+Stage 2 attribution uses a dedicated 20-feature attribution stylometric extractor (`ATTR_STYLO_NAMES`) incorporating `line_count`, `mean_word_length`, `std_word_length`, `mean_sentence_length`, `std_sentence_length`, `lexical_diversity`, and granular punctuation counts (`,`, `;`, `:`, `!`, `?`).
+
+### B. Sparse Lexical Representation — TF-IDF (5,000 dimensions)
+
+A 5,000-feature TF-IDF vectorizer (`tfidf_vectorizer.pkl` for detection; `attribution_tfidf_vectorizer.pkl` for attribution) captures domain-specific phrases and collocations (e.g., payment urgency terms, greetings, and sign-off conventions) that dense pooling can smooth away.
+
+### C. Dense Semantic Representation — SBERT (384 dimensions)
+
+Normalized sentence embeddings from **`all-MiniLM-L6-v2`** (`sentence-transformers`, executed on CPU in the live Space) encode semantic intent across 384 dimensions (`sbert_000` through `sbert_383`).
+
+## 5. Model Architecture & Training Methodology
+
+- **Classifier Family:** Tuned **XGBoost** classifiers for both Stage 1 (`xgboost_tuned_stylometric_tfidf_sbert.pkl`) and Stage 2 fused attribution (`xgboost_attribution_final.pkl`), alongside per-representation attribution classifiers (`Stylometric`, `TF-IDF`, `SBERT`) for side-by-side comparison.
+- **Validation & Hyperparameter Search:** Evaluated with **five-fold cross-validation** and **randomized hyperparameter search optimizing F1 score**.
+- **Explainability Layer:** `shap.TreeExplainer` computes exact tree SHAP values per prediction and aggregates absolute contributions across the three feature slices (`0:20` Stylometric, `20:5020` TF-IDF, `5020:5404` SBERT) so analysts can inspect both feature-group dominance and the top 10 driving features.
+
+## 6. Observed Behaviour, Evaluation & Research Findings
+
+The live Hugging Face Space (`ani2305/phishprint`) documents key empirical findings from the research evaluation alongside its interactive Gradio interface:
+
+- **Detection vs. Attribution Signal Shift:** In Stage 1 detection, the XGBoost detector relied predominantly on **semantic meaning (SBERT)** and **lexical phrases (TF-IDF)**, with stylometric features contributing minimally. In Stage 2 generator attribution, **writing style (stylometry) and word choice (TF-IDF)** became substantially more informative, whereas dense semantic embeddings alone were the weakest discriminator among generators.
+- **Independent Out-of-Distribution Benchmark:** When tested on the independent **Dube BEC-2** benchmark (**276 BEC emails**), the detector achieved **73.55% recall**. That external drop relative to controlled cross-validation is documented transparently as evidence that unseen real-world BEC phrasing still produces missed detections.
+- **Demo vs. Research Split:** As noted in the Space documentation, the deployed Space weights were refit on the full 328-email training corpus for live demonstration; therefore, probabilities displayed on training-like examples in the web UI are higher than held-out cross-validation estimates.
+
+> **Verification Note:** Detailed five-fold cross-validation F1/precision/recall tables and the full manuscript are not stored in the public `Anii230/phishprint` GitHub repository (which currently contains only a README stub) or the private `ani2305/phishprint-models` repository, so per-fold CV numbers are intentionally omitted here rather than estimated.
+
+## 7. Engineering Challenges
+
+- **High-Dimensional Feature Alignment:** Concatenating scaled dense stylometrics (20), sparse TF-IDF matrices (5,000), and normalized SBERT vectors (384) requires strict column-order assertion (`X.shape[1] == 5404`) and separate scalers/vectorizers between detection and attribution stages to avoid feature misalignment.
+- **Interpreting Mixed Feature Spaces in SHAP:** While TF-IDF tokens (`account number`) and stylometric counts (`word_count`) are directly human-readable, individual SBERT coordinates (`sbert_006`) are latent semantic axes. Aggregating SHAP magnitudes by representation slice bridges the interpretability gap for end users.
+- **CPU Inference Latency:** Running `all-MiniLM-L6-v2`, dual XGBoost models, and three `TreeExplainer` passes within a free-tier CPU Gradio Space required explicit CPU pinning (`device='cpu'`), batch encoding, and skipping Stage 2 attribution entirely when Stage 1 classifies an email as legitimate.
+
+## 8. Limitations & Future Improvements
+
+- **Small Controlled Training Corpus (328 samples):** Confidence on emails outside the style and length distribution of Enron and the three prompt-generated BEC subsets is bounded, reflected by the 73.55% recall on Dube BEC-2.
+- **Closed-World Attribution Assumption:** Stage 2 always selects the closest match among Llama 3 8B, Mistral 7B, and Phi-3 Mini—even for human-written BEC or emails generated by newer frontier models.
+- **Correlational Explanations:** SHAP attributions quantify which features the tree ensemble relied upon for a specific prediction; they do not establish causal malicious intent.
+- **Planned Improvements:** Expanding the corpus with diverse contemporary BEC datasets and additional LLM families, adding an explicit "unknown / out-of-distribution" rejection threshold to Stage 2 attribution, and publishing the complete training scripts and cross-validation artifacts to `Anii230/phishprint`.

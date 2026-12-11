@@ -1,0 +1,52 @@
+---
+interface Props {
+  headings: Array<{ slug: string; text: string }>;
+  stack: string[];
+}
+
+const { headings, stack } = Astro.props;
+---
+
+<div class="space-y-3 lg:space-y-6">
+  {
+    headings.length > 0 && (
+      <nav
+        aria-label="Case study sections"
+        class="border border-[var(--border)] bg-[var(--bg-elevated)]/45 p-4 space-y-2.5"
+      >
+        <p class="eyebrow">Sections</p>
+        <ul class="space-y-1.5 text-xs">
+          {headings.map((heading) => (
+            <li>
+              <a
+                href={`#${heading.slug}`}
+                class="block py-0.5 text-[var(--text-secondary)] hover:text-[var(--accent)] no-underline transition-colors"
+              >
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+
+  <div class="border border-[var(--border)] p-4 space-y-3">
+    <p class="eyebrow">Technology Stack</p>
+    {
+      stack.length > 0 ? (
+        <ul class="flex flex-wrap gap-1.5">
+          {stack.map((tech) => (
+            <li class="border border-[var(--border)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+              {tech}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="text-xs leading-relaxed text-[var(--text-muted)]">
+          No verified technology stack documented yet.
+        </p>
+      )
+    }
+  </div>
+</div>

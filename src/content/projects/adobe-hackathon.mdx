@@ -1,0 +1,73 @@
+---
+slug: "adobe-hackathon"
+title: "Adobe India Hackathon"
+subtitle: "Round 2 qualifying Document Intelligence Hub combining PyMuPDF extraction, ChromaDB semantic search, Gemini insights, and Azure TTS."
+priority: 5
+role: "Co-Developer — Backend APIs, Docker & React UI Integration (Team Byte Me)"
+timeframe: "August 2025"
+stack:
+  - "React & Vite"
+  - "FastAPI & Uvicorn"
+  - "PyMuPDF (fitz)"
+  - "Sentence Transformers"
+  - "ChromaDB"
+  - "Google Gemini API"
+  - "Azure Speech TTS"
+  - "Docker"
+keyMetrics:
+  - label: "Competition Result"
+    value: "Round 2 Qualifier"
+    note: "Cleared Round 2 (Team Byte Me); not a final winner"
+  - label: "Vector Store"
+    value: "ChromaDB"
+    note: "Persistent per-task PDF chunk embeddings"
+  - label: "PDF Parsing"
+    value: "PyMuPDF (fitz)"
+    note: "Offline paragraph chunking on CPU"
+  - label: "Audio Output"
+    value: "16kHz WAV"
+    note: "PCM-to-WAV framing over Azure Cognitive TTS"
+collaborationNote: "Collaborative hackathon project built with teammate Harshil Amin (Harshil7426/Adobe_Finale). Commit history distinguishes individual engineering ownership."
+---
+
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+## 1. Project Overview
+
+Built by **Team Byte Me** for the **Adobe India Hackathon (August 2025)**, *Adobe_Finale (Document Intelligence Hub)* is a full-stack PDF analysis and cross-referencing application that cleared **Round 2** of the competition (evolving from an earlier Round 1B CLI script into an interactive web service).
+
+The application allows users to upload a primary **"fresh" PDF** alongside a collection of **"bulk" reference PDFs**, run semantic similarity queries against the bulk corpus from selected text, extract structured insights, and generate a spoken audio briefing.
+
+> **Honest Attribution:** This repository (`Harshil7426/Adobe_Finale`) was a two-person team effort with teammate **Harshil Amin**. We cleared Round 2 of the Adobe India Hackathon; no final-round win is claimed.
+
+<ArchitectureDiagram slug="adobe-hackathon" />
+
+## 2. Document Processing & Retrieval Architecture
+
+The backend (`project-root/backend/`) splits processing into offline indexing and online query synthesis:
+
+### Phase 1 — Offline Indexing (`/upload_task`)
+1. **Task Workspace Creation:** Receives `task_name`, one `fresh_file`, and multiple `bulk_files` via FastAPI multipart upload, storing them under `task/<sanitized_task_name>/` with `status.txt` (`processing` → `ready`).
+2. **Text Extraction & Chunking (`model.py`):** Extracts text page-by-page using **PyMuPDF (`fitz`)** and chunks paragraphs.
+3. **Dense Embedding & Persistence:** Encodes chunks with **Sentence-Transformers** on CPU and persists vectors in **ChromaDB** so documents are indexed once per task.
+
+### Phase 2 — Online Retrieval, Synthesis & Audio
+1. **Semantic Recommendations (`/get_recommendations`):** Embeds the user's selected query text, retrieves top-k matching chunks from ChromaDB (`pdf_name`, `page_number`, `section`), and calls Google Gemini to generate a one-sentence relevance explanation per match.
+2. **Structured Insights (`/get_insights`):** Prompts the configured LLM for a JSON object containing `"facts"` and `"didYouKnows"`, parses fenced or raw JSON defensively, and persists `insights.json`.
+3. **Podcast Script & Azure TTS (`/get_podcast_script`, `/generate_podcast_audio`):** Generates a 1–2 minute single-speaker script (`podcast.json`) and optionally synthesizes speech via **Azure Cognitive Services TTS** (`riff-16khz-16bit-mono-pcm`), wrapping raw PCM bytes in a standard RIFF WAV header (`pcm_to_wav`) and returning base64 audio.
+
+## 3. Individual Contributions (Verified from Git History)
+
+Inspecting the commit log of `Harshil7426/Adobe_Finale` clarifies the division of engineering work across the team:
+
+- **Teammate (Harshil Amin):** Authored the initial Round 1B-to-Finale core semantic retrieval module (`model.py`), CPU model configuration, initial `/upload_task` & `/get_recommendations` scaffolding, early frontend wiring, and the post-event README demo video link.
+- **Aniket Gaikwad (My Contributions):**
+  - **Backend Synthesis & Audio Endpoints (`project-root/backend/main.py`):** Implemented and stabilized `/get_insights`, `/get_podcast_script`, and `/generate_podcast_audio` (including Azure TTS token exchange, SSML construction, and binary RIFF `pcm_to_wav` encoding), plus cleaned up bloated `requirements.txt` dependencies.
+  - **Frontend Integration & Components (`project-root/frontend/src/`):** Built/refactored `Navbar.jsx`, `hero.jsx` / `hero.css`, `Upload.jsx` / `Upload.css`, and integrated `PdfViewer.jsx` recommendations, insights, podcast script display, and TTS audio playback.
+  - **Containerization & Documentation:** Authored the multi-stage `project-root/Dockerfile` serving the built Vite frontend directly from FastAPI static mounts, and wrote the repository `README.md` and `backend/README.md`.
+
+## 4. Engineering Challenges & Limitations
+
+- **LLM Output Parsing Resilience:** Because generative models intermittently wrap JSON inside Markdown fences or return malformed keys, `/get_insights` uses regex extraction (````json ... ``` `) with structural validation and graceful fallback to raw text.
+- **Cross-Document Grounding:** Retrieval operates strictly at paragraph-chunk granularity via dense vector similarity without hybrid BM25 keyword matching, meaning exact numeric identifiers or table lookups can rank below thematic paragraphs.
+- **External API Dependencies:** Full insight, script, and audio generation require live Google Gemini and Azure Speech API credentials configured via environment variables (`LLM_PROVIDER`, `TTS_PROVIDER`, `AZURE_TTS_KEY`).

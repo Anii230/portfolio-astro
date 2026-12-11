@@ -1,0 +1,196 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../data/site';
+
+const researchInterests = [
+  {
+    title: 'Explainable AI in Security',
+    detail:
+      'Understanding why classifiers flag phishing or malware samples using feature-attribution methods (SHAP) and separating semantic, lexical, and stylometric signals.',
+  },
+  {
+    title: 'Hybrid NLP Pipelines',
+    detail:
+      'Combining deterministic rules, lightweight local models (spaCy, VADER), and bounded LLM inference rather than treating LLMs as unconstrained black boxes.',
+  },
+  {
+    title: 'Applied Cryptography & Concealment',
+    detail:
+      'Implementing authenticated encryption, password-derived key schemes, and verifiable steganographic framing with explicit threat-model boundaries.',
+  },
+  {
+    title: 'Systems & Defensive Infrastructure',
+    detail:
+      'Building reproducible Linux virtualization, containerized targets, and reverse-proxy security layers to observe attacks and mitigation telemetry directly.',
+  },
+];
+
+const philosophyPoints = [
+  {
+    index: '01',
+    title: 'Verify Claims Against Code & Data',
+    body: 'Treat evaluation results, dataset splits, and architectural boundaries rigorously. Document what a system genuinely measures—and where its training distribution or heuristics break down.',
+  },
+  {
+    index: '02',
+    title: 'Separate Concerns Cleanly',
+    body: 'Keep encryption independent from steganographic framing, deterministic taxonomy rules separate from generative synthesis, and client interfaces decoupled from domain logic.',
+  },
+  {
+    index: '03',
+    title: 'Prefer Measured Baselines Before Complexity',
+    body: 'Compare tree ensembles against deep neural networks on accuracy and training cost, and audit deterministic ingestion layers before adding speculative orchestration.',
+  },
+  {
+    index: '04',
+    title: 'Write Maintainable Documentation',
+    body: 'Every repository and infrastructure lab benefits from clear setup steps, explicit dependency boundaries, and honest limitation notes.',
+  },
+];
+---
+
+<BaseLayout
+  title={`About — ${siteConfig.name}`}
+  description="Academic background, engineering journey, research interests, and technical philosophy of Aniket Gaikwad."
+  canonicalPath="/about"
+>
+  <!-- Header -->
+  <section class="border-b border-[var(--border)]">
+    <div class="container-grid py-12 sm:py-16 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="section-index">03 / ABOUT</span>
+        <span class="h-px w-8 bg-[var(--border-strong)]" aria-hidden="true"></span>
+        <span class="eyebrow">Background &amp; Engineering Philosophy</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[var(--text)]">
+        {siteConfig.name}
+      </h1>
+      <p class="max-w-3xl text-base sm:text-lg leading-relaxed text-[var(--text-secondary)]">
+        Final-year B.Tech Information Technology student at NMIMS MPSTME (2024–2027), building on a three-year Diploma in Information Technology (2021–2024), with practical work spanning AI/ML research, NLP, backend engineering, and cybersecurity.
+      </p>
+    </div>
+  </section>
+
+  <!-- Technical Journey & Education -->
+  <section class="border-b border-[var(--border)]">
+    <div class="container-grid py-14 sm:py-18 grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div data-reveal class="lg:col-span-4 space-y-2">
+        <p class="section-index">01 / JOURNEY</p>
+        <h2 class="text-2xl font-bold tracking-tight text-[var(--text)]">
+          Academic &amp; Technical Progression
+        </h2>
+      </div>
+
+      <div class="lg:col-span-8 space-y-6">
+        <div data-reveal class="space-y-4 text-base leading-relaxed text-[var(--text-secondary)]">
+          <p>
+            My engineering path started with a <strong class="text-[var(--text)]">Diploma in Information Technology (2021–2024)</strong>, where foundational coursework in programming, operating systems, databases, and networking established how software behaves close to the system level.
+          </p>
+          <p>
+            Continuing into the <strong class="text-[var(--text)]">B.Tech Information Technology program at NMIMS MPSTME (2024–2027)</strong> shifted my focus toward research-driven problem solving: training and explaining machine learning models for phishing and malware detection, designing FastAPI backend architectures, and building hands-on security tools and Linux virtualization labs.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          {
+            siteConfig.education.map((edu) => (
+              <div data-reveal class="border border-[var(--border)] bg-[var(--bg-elevated)]/50 p-5 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs text-[var(--accent)] tabular-nums">{edu.period}</span>
+                  <span class="font-mono text-[11px] text-[var(--text-muted)]">{edu.status}</span>
+                </div>
+                <h3 class="text-base font-bold text-[var(--text)]">{edu.degree}</h3>
+                <p class="text-xs font-medium text-[var(--text-secondary)]">{edu.institution}</p>
+                <p class="text-xs leading-relaxed text-[var(--text-muted)]">{edu.focus}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Research & Professional Interests -->
+  <section class="border-b border-[var(--border)] bg-[var(--bg-elevated)]/35">
+    <div class="container-grid py-14 sm:py-18 grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div data-reveal class="lg:col-span-4 space-y-2">
+        <p class="section-index">02 / INTERESTS</p>
+        <h2 class="text-2xl font-bold tracking-tight text-[var(--text)]">
+          Research &amp; Domain Focus
+        </h2>
+        <p class="text-sm text-[var(--text-secondary)]">
+          Areas where machine learning, software engineering, and security intersect.
+        </p>
+      </div>
+
+      <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {
+          researchInterests.map((item) => (
+            <div data-reveal class="border border-[var(--border)] bg-[var(--bg)] p-6 space-y-2">
+              <h3 class="text-base font-bold text-[var(--text)]">{item.title}</h3>
+              <p class="text-sm leading-relaxed text-[var(--text-secondary)]">{item.detail}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Engineering Philosophy -->
+  <section class="border-b border-[var(--border)]">
+    <div class="container-grid py-14 sm:py-18 grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div data-reveal class="lg:col-span-4 space-y-2">
+        <p class="section-index">03 / PHILOSOPHY</p>
+        <h2 class="text-2xl font-bold tracking-tight text-[var(--text)]">
+          How I Build &amp; Evaluate Software
+        </h2>
+      </div>
+
+      <div class="lg:col-span-8 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+        {
+          philosophyPoints.map((pt) => (
+            <div data-reveal class="py-5 grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-2 font-mono text-xs text-[var(--accent)] pt-1">{pt.index}</div>
+              <div class="sm:col-span-10 space-y-1.5">
+                <h3 class="text-base font-bold text-[var(--text)]">{pt.title}</h3>
+                <p class="text-sm leading-relaxed text-[var(--text-secondary)]">{pt.body}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Technical Skills Ledger -->
+  <section>
+    <div class="container-grid py-14 sm:py-18 grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div data-reveal class="lg:col-span-4 space-y-2">
+        <p class="section-index">04 / CAPABILITIES</p>
+        <h2 class="text-2xl font-bold tracking-tight text-[var(--text)]">
+          Technical Inventory
+        </h2>
+      </div>
+
+      <div class="lg:col-span-8 space-y-4">
+        {
+          siteConfig.technicalSkills.map((group) => (
+            <div data-reveal class="border border-[var(--border)] p-5 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
+                <h3 class="text-sm font-bold text-[var(--text)]">{group.title}</h3>
+                <span class="text-xs text-[var(--text-muted)]">{group.description}</span>
+              </div>
+              <ul class="flex flex-wrap gap-1.5">
+                {group.items.map((skill) => (
+                  <li class="border border-[var(--border)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)]">
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

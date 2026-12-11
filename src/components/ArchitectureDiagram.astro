@@ -1,0 +1,404 @@
+---
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+<figure class="my-8 border border-[var(--border)] bg-[var(--diagram-bg)] p-4 sm:p-6">
+  {
+    slug === 'phishprint' && (
+      <svg
+        viewBox="0 0 920 340"
+        class="w-full h-auto block"
+        role="img"
+        aria-label="PhishPrint two-stage hybrid detection and generator attribution architecture diagram"
+      >
+        <defs>
+          <marker id="arrow-pp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="920" height="340" fill="var(--diagram-bg)" />
+        <text x="24" y="28" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1.5">
+          PHISHPRINT // 5,404-DIM HYBRID PIPELINE (STAGE 1 DETECTION + STAGE 2 ATTRIBUTION)
+        </text>
+
+        <!-- Input Email -->
+        <rect x="24" y="108" width="136" height="118" fill="var(--diagram-surface)" stroke="var(--border-strong)" stroke-width="1.2" />
+        <text x="38" y="136" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">INPUT</text>
+        <text x="38" y="158" fill="var(--text)" font-family="Manrope, sans-serif" font-size="14" font-weight="700">Raw Email</text>
+        <text x="38" y="180" fill="var(--text-secondary)" font-family="Manrope, sans-serif" font-size="11">328 balanced train</text>
+        <text x="38" y="196" fill="var(--text-secondary)" font-family="Manrope, sans-serif" font-size="11">164 Enron / 164 BEC</text>
+
+        <!-- Feature branches -->
+        <line x1="160" y1="138" x2="208" y2="82" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-pp)" />
+        <line x1="160" y1="167" x2="208" y2="167" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-pp)" />
+        <line x1="160" y1="196" x2="208" y2="252" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-pp)" />
+
+        <rect x="212" y="52" width="194" height="62" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="224" y="75" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="600">Stylometric (20-d)</text>
+        <text x="224" y="96" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">Length, lexical, punct, URLs</text>
+
+        <rect x="212" y="136" width="194" height="62" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="224" y="159" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="600">TF-IDF (5,000-d)</text>
+        <text x="224" y="180" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">Sparse lexical n-grams</text>
+
+        <rect x="212" y="220" width="194" height="62" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="224" y="243" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="600">SBERT (384-d)</text>
+        <text x="224" y="264" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">all-MiniLM-L6-v2 embeddings</text>
+
+        <!-- Concatenation -->
+        <line x1="406" y1="83" x2="446" y2="152" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-pp)" />
+        <line x1="406" y1="167" x2="446" y2="167" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-pp)" />
+        <line x1="406" y1="251" x2="446" y2="182" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-pp)" />
+
+        <rect x="450" y="114" width="150" height="106" fill="var(--diagram-surface)" stroke="var(--accent)" stroke-width="1.5" />
+        <text x="462" y="138" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">STAGE 1</text>
+        <text x="462" y="159" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="700">XGBoost Detector</text>
+        <text x="462" y="180" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="10">5,404 fused dims</text>
+        <text x="462" y="198" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="10">BEC vs Legitimate</text>
+
+        <!-- SHAP + Stage 2 -->
+        <line x1="600" y1="145" x2="652" y2="100" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-pp)" />
+        <line x1="600" y1="185" x2="652" y2="232" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-pp)" />
+
+        <rect x="656" y="56" width="238" height="86" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="670" y="80" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">EXPLAINABILITY</text>
+        <text x="670" y="101" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="700">SHAP TreeExplainer</text>
+        <text x="670" y="122" fill="var(--text-secondary)" font-family="Manrope, sans-serif" font-size="11">Group shares + top-10 feature attribution</text>
+
+        <rect x="656" y="182" width="238" height="108" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="670" y="206" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">STAGE 2 (IF BEC &gt;= 0.5)</text>
+        <text x="670" y="227" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="700">Generator Attribution</text>
+        <text x="670" y="248" fill="var(--text-secondary)" font-family="Manrope, sans-serif" font-size="11">Llama 3 8B · Mistral 7B · Phi-3 Mini</text>
+        <text x="670" y="268" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">Fused + single-representation views</text>
+      </svg>
+    )
+  }
+
+  {
+    slug === 'inkryptor' && (
+      <svg
+        viewBox="0 0 920 310"
+        class="w-full h-auto block"
+        role="img"
+        aria-label="Inkryptor two-stage cryptography and RGB-LSB steganography workflow diagram"
+      >
+        <defs>
+          <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="920" height="310" fill="var(--diagram-bg)" />
+        <text x="24" y="28" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1.5">
+          INKRYPTOR // SEPARATED CRYPTOGRAPHY &amp; RGB-LSB STEGANOGRAPHY PIPELINE
+        </text>
+
+        <!-- Encryption stage box -->
+        <rect x="24" y="48" width="424" height="128" fill="none" stroke="var(--border)" stroke-dasharray="4 4" />
+        <text x="36" y="68" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">STAGE A: AUTHENTICATED ENCRYPTION</text>
+
+        <rect x="38" y="84" width="118" height="74" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="48" y="110" fill="var(--text)" font-family="Manrope, sans-serif" font-size="12" font-weight="700">1. Credentials</text>
+        <text x="48" y="128" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">Service + secret</text>
+        <text x="48" y="142" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">+ Master password</text>
+
+        <line x1="156" y1="121" x2="178" y2="121" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-ink)" />
+
+        <rect x="182" y="84" width="122" height="74" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="192" y="110" fill="var(--text)" font-family="Manrope, sans-serif" font-size="12" font-weight="700">2. Key Derive</text>
+        <text x="192" y="128" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">PBKDF2-SHA256</text>
+        <text x="192" y="142" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">600k iter · 16B salt</text>
+
+        <line x1="304" y1="121" x2="324" y2="121" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-ink)" />
+
+        <rect x="328" y="84" width="108" height="74" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="338" y="110" fill="var(--text)" font-family="Manrope, sans-serif" font-size="12" font-weight="700">3. Fernet</text>
+        <text x="338" y="128" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">HMAC-verified</text>
+        <text x="338" y="142" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">JSON v1 envelope</text>
+
+        <!-- Steganography stage box -->
+        <rect x="470" y="48" width="426" height="128" fill="none" stroke="var(--border)" stroke-dasharray="4 4" />
+        <text x="482" y="68" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">STAGE B: CONCEALMENT (NOT ENCRYPTION)</text>
+
+        <line x1="436" y1="121" x2="482" y2="121" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-ink)" />
+
+        <rect x="486" y="84" width="128" height="74" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="496" y="110" fill="var(--text)" font-family="Manrope, sans-serif" font-size="12" font-weight="700">4. Frame Header</text>
+        <text x="496" y="128" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">8B: magic INKR</text>
+        <text x="496" y="142" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">+ uint32 length</text>
+
+        <line x1="614" y1="121" x2="636" y2="121" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-ink)" />
+
+        <rect x="640" y="84" width="122" height="74" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="650" y="110" fill="var(--text)" font-family="Manrope, sans-serif" font-size="12" font-weight="700">5. RGB LSB</text>
+        <text x="650" y="128" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">1 bit / channel</text>
+        <text x="650" y="142" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">Capacity checked</text>
+
+        <line x1="762" y1="121" x2="782" y2="121" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-ink)" />
+
+        <rect x="786" y="84" width="96" height="74" fill="var(--diagram-surface)" stroke="var(--accent)" stroke-width="1.4" />
+        <text x="796" y="110" fill="var(--text)" font-family="Manrope, sans-serif" font-size="12" font-weight="700">Lossless</text>
+        <text x="796" y="128" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="11">PNG Out</text>
+        <text x="796" y="142" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">Pixel-exact</text>
+
+        <!-- Reverse extraction path -->
+        <rect x="24" y="204" width="872" height="80" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="42" y="228" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">6. RETRIEVAL &amp; VERIFICATION PATH</text>
+        <text x="42" y="253" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="600">
+          PNG Input → Read RGB LSBs → Verify INKR Header &amp; Length → Parse JSON Envelope → Re-derive PBKDF2 Key → Fernet Auth &amp; Decrypt
+        </text>
+        <text x="42" y="271" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">
+          Tamper check: modifies an in-memory ciphertext copy and confirms Fernet rejects altered tokens.
+        </text>
+      </svg>
+    )
+  }
+
+  {
+    slug === 'malware-detection' && (
+      <svg
+        viewBox="0 0 920 330"
+        class="w-full h-auto block"
+        role="img"
+        aria-label="Autoencoder-Enhanced Hybrid Ensemble Malware Detection architecture diagram"
+      >
+        <defs>
+          <marker id="arrow-mal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="920" height="330" fill="var(--diagram-bg)" />
+        <text x="24" y="28" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1.5">
+          IEEE XPLORE // AUTOENCODER-ENHANCED STACKED ENSEMBLE (CIC-MALMEM-2022)
+        </text>
+
+        <rect x="24" y="106" width="146" height="114" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="36" y="130" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">PREPROCESSING</text>
+        <text x="36" y="152" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="700">30 RF Features</text>
+        <text x="36" y="172" fill="var(--text-secondary)" font-family="Manrope, sans-serif" font-size="11">StandardScaler fit on</text>
+        <text x="36" y="188" fill="var(--text-secondary)" font-family="Manrope, sans-serif" font-size="11">25,014 train samples</text>
+
+        <line x1="170" y1="138" x2="218" y2="96" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-mal)" />
+        <line x1="170" y1="184" x2="218" y2="232" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-mal)" />
+
+        <rect x="222" y="54" width="192" height="92" fill="var(--diagram-surface)" stroke="var(--accent)" stroke-width="1.4" />
+        <text x="234" y="76" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">PYTORCH AUTOENCODER</text>
+        <text x="234" y="96" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="700">Benign-Only Training</text>
+        <text x="234" y="114" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">30→30→32→30→30 (MSE)</text>
+        <text x="234" y="130" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">+1 reconstruction error</text>
+
+        <rect x="222" y="182" width="192" height="92" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="234" y="206" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">AUGMENTED VECTOR</text>
+        <text x="234" y="228" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="700">31-Dim Feature Space</text>
+        <text x="234" y="248" fill="var(--text-secondary)" font-family="Manrope, sans-serif" font-size="11">30 scaled memory features</text>
+        <text x="234" y="264" fill="var(--text-secondary)" font-family="Manrope, sans-serif" font-size="11">+ anomaly error score</text>
+
+        <line x1="318" y1="146" x2="318" y2="178" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-mal)" />
+
+        <!-- Base classifiers -->
+        <line x1="414" y1="210" x2="466" y2="96" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-mal)" />
+        <line x1="414" y1="226" x2="466" y2="168" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-mal)" />
+        <line x1="414" y1="242" x2="466" y2="244" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-mal)" />
+
+        <rect x="470" y="64" width="176" height="60" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="484" y="90" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="600">Random Forest</text>
+        <text x="484" y="109" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">200 trees · depth 20</text>
+
+        <rect x="470" y="138" width="176" height="60" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="484" y="164" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="600">LightGBM</text>
+        <text x="484" y="183" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">500 trees · 31 leaves</text>
+
+        <rect x="470" y="212" width="176" height="60" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="484" y="238" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="600">PyTorch DNN</text>
+        <text x="484" y="257" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">BCE · 30 epochs · bs 64</text>
+
+        <!-- Meta-classifier -->
+        <line x1="646" y1="94" x2="698" y2="152" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-mal)" />
+        <line x1="646" y1="168" x2="698" y2="168" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-mal)" />
+        <line x1="646" y1="242" x2="698" y2="184" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-mal)" />
+
+        <rect x="702" y="96" width="194" height="142" fill="var(--diagram-surface)" stroke="var(--accent)" stroke-width="1.5" />
+        <text x="716" y="122" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">META-CLASSIFIER</text>
+        <text x="716" y="144" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="700">Stacked Random Forest</text>
+        <text x="716" y="168" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="10">Test (6,254): 1.0000 Acc</text>
+        <text x="716" y="186" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="10">Unseen Spyware (13,830):</text>
+        <text x="716" y="204" fill="var(--text)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">0.997035 Acc · 0.9970 F1</text>
+      </svg>
+    )
+  }
+
+  {
+    slug === 'nexus' && (
+      <svg
+        viewBox="0 0 920 310"
+        class="w-full h-auto block"
+        role="img"
+        aria-label="Nexus RSS ingestion, local NLP enrichment, SQLite feed endpoints, and LangGraph briefing pipeline"
+      >
+        <defs>
+          <marker id="arrow-nx" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="920" height="310" fill="var(--diagram-bg)" />
+        <text x="24" y="28" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1.5">
+          NEXUS // INGESTION, LOCAL NLP ENRICHMENT &amp; LANGGRAPH SYNTHESIS ARCHITECTURE
+        </text>
+
+        <rect x="24" y="64" width="150" height="88" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="36" y="88" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">INGESTION</text>
+        <text x="36" y="109" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="700">12 RSS Feeds</text>
+        <text x="36" y="128" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">MD5 URL dedupe · 500c cap</text>
+
+        <line x1="174" y1="108" x2="210" y2="108" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-nx)" />
+
+        <rect x="214" y="64" width="206" height="88" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="226" y="88" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">LOCAL NLP + RULES</text>
+        <text x="226" y="109" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="700">Enrich &amp; Classify</text>
+        <text x="226" y="128" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">spaCy NER · VADER · 18 cats</text>
+
+        <line x1="420" y1="108" x2="456" y2="108" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-nx)" />
+
+        <rect x="460" y="64" width="160" height="88" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="472" y="88" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">PERSISTENCE</text>
+        <text x="472" y="109" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="700">SQLite + Keyset</text>
+        <text x="472" y="128" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">Article + Category tables</text>
+
+        <!-- Branches to endpoints -->
+        <line x1="620" y1="90" x2="664" y2="90" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-nx)" />
+        <line x1="540" y1="152" x2="540" y2="196" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-nx)" />
+
+        <rect x="668" y="54" width="228" height="108" fill="var(--diagram-surface)" stroke="var(--accent)" stroke-width="1.4" />
+        <text x="680" y="78" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">FEED ROUTER (FASTAPI)</text>
+        <text x="680" y="100" fill="var(--text)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">GET /feed/</text>
+        <text x="680" y="116" fill="var(--text-secondary)" font-family="Manrope, sans-serif" font-size="11">Chronological keyset pagination</text>
+        <text x="680" y="136" fill="var(--text)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">GET /feed/personalised</text>
+        <text x="680" y="152" fill="var(--text-secondary)" font-family="Manrope, sans-serif" font-size="11">Category-filtered feed (SQL EXISTS)</text>
+
+        <rect x="214" y="200" width="682" height="84" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="228" y="224" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">LANGGRAPH BRIEFING &amp; ANALYSIS ROUTES</text>
+        <text x="228" y="246" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="600">
+          POST /briefing/ (Enrichment → Heuristic Ranking → Groq Synthesis with truncation retry)
+        </text>
+        <text x="228" y="266" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">
+          Also exposes GET /story-arcs/ (entity co-occurrence) &amp; POST /chat/ (fixed-context QA)
+        </text>
+      </svg>
+    )
+  }
+
+  {
+    slug === 'adobe-hackathon' && (
+      <svg
+        viewBox="0 0 920 290"
+        class="w-full h-auto block"
+        role="img"
+        aria-label="Adobe India Hackathon Document Intelligence Hub retrieval and generation pipeline"
+      >
+        <defs>
+          <marker id="arrow-ad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="920" height="290" fill="var(--diagram-bg)" />
+        <text x="24" y="28" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1.5">
+          ADOBE INDIA HACKATHON // TWO-PHASE RAG &amp; PODCAST PIPELINE
+        </text>
+
+        <rect x="24" y="64" width="186" height="86" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="36" y="88" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">INGESTION</text>
+        <text x="36" y="109" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="700">PyMuPDF (fitz)</text>
+        <text x="36" y="128" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">Fresh + Bulk PDF upload</text>
+
+        <line x1="210" y1="107" x2="246" y2="107" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-ad)" />
+
+        <rect x="250" y="64" width="206" height="86" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="262" y="88" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">VECTOR INDEX</text>
+        <text x="262" y="109" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="700">Sentence-Transformers</text>
+        <text x="262" y="128" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">Persistent ChromaDB store</text>
+
+        <line x1="456" y1="107" x2="492" y2="107" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-ad)" />
+
+        <rect x="496" y="64" width="194" height="86" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="508" y="88" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">FASTAPI + GEMINI</text>
+        <text x="508" y="109" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="700">Insights &amp; Script</text>
+        <text x="508" y="128" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">/get_recommendations + JSON</text>
+
+        <line x1="690" y1="107" x2="726" y2="107" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-ad)" />
+
+        <rect x="730" y="64" width="166" height="86" fill="var(--diagram-surface)" stroke="var(--accent)" stroke-width="1.4" />
+        <text x="742" y="88" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">AUDIO &amp; UI</text>
+        <text x="742" y="109" fill="var(--text)" font-family="Manrope, sans-serif" font-size="13" font-weight="700">Azure TTS → WAV</text>
+        <text x="742" y="128" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">React + Adobe PDF Embed</text>
+
+        <rect x="24" y="182" width="872" height="78" fill="var(--diagram-surface)" stroke="var(--border-strong)" />
+        <text x="38" y="206" fill="var(--accent)" font-family="IBM Plex Mono, monospace" font-size="10">INDIVIDUAL CONTRIBUTION SCOPE (TEAM BYTE ME)</text>
+        <text x="38" y="229" fill="var(--text)" font-family="Manrope, sans-serif" font-size="12.5" font-weight="600">
+          Aniket Gaikwad: FastAPI insights, podcast &amp; Azure TTS WAV endpoints · React/Vite Hero, Navbar, Upload &amp; PdfViewer wiring · Multi-stage Dockerfile
+        </text>
+        <text x="38" y="247" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="10">
+          Built alongside teammate Harshil Amin (core ChromaDB/embedding pipeline and initial UI layout).
+        </text>
+      </svg>
+    )
+  }
+
+  {
+    slug === 'waf-homelab' && (
+      <svg
+        viewBox="0 0 920 300"
+        class="w-full h-auto block"
+        role="img"
+        aria-label="WAF Homelab virtualization and container deployment status diagram"
+      >
+        <defs>
+          <marker id="arrow-waf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="920" height="300" fill="var(--diagram-bg)" />
+        <text x="24" y="28" fill="var(--text-muted)" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1.5">
+          WAF HOMELAB // COMPLETED FOUNDATION VS PLANNED SECURITY STACK
+        </text>
+
+        <rect x="24" y="60" width="204" height="190" fill="var(--diagram-surface)" stroke="var(--status-verified)" stroke-width="1.5" />
+        <text x="38" y="84" fill="var(--status-verified)" font-family="IBM Plex Mono, monospace" font-size="10">COMPLETED [x]</text>
+        <text x="38" y="108" fill="var(--text)" font-family="Manrope, sans-serif" font-size="14" font-weight="700">Host &amp; Hypervisor</text>
+        <text x="38" y="134" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">OS: CachyOS</text>
+        <text x="38" y="154" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">CPU: i5-9300HF</text>
+        <text x="38" y="174" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">RAM: 16 GB</text>
+        <text x="38" y="194" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">Hypervisor: KVM/QEMU</text>
+        <text x="38" y="214" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">Net: NAT (virbr0)</text>
+
+        <line x1="228" y1="155" x2="262" y2="155" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arrow-waf)" />
+
+        <rect x="266" y="60" width="246" height="190" fill="var(--diagram-surface)" stroke="var(--status-verified)" stroke-width="1.5" />
+        <text x="280" y="84" fill="var(--status-verified)" font-family="IBM Plex Mono, monospace" font-size="10">COMPLETED [x]</text>
+        <text x="280" y="108" fill="var(--text)" font-family="Manrope, sans-serif" font-size="14" font-weight="700">Target VM &amp; Docker</text>
+        <text x="280" y="134" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">Ubuntu Server 26.04 LTS</text>
+        <text x="280" y="154" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">UEFI · 2 vCPU · 4 GB RAM</text>
+        <text x="280" y="174" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">40 GB QCOW2 · OpenSSH</text>
+        <text x="280" y="194" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">Docker Engine + Compose</text>
+        <text x="280" y="214" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">Verified: hello-world OK</text>
+
+        <line x1="512" y1="155" x2="546" y2="155" stroke="var(--border-strong)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-waf)" />
+
+        <rect x="550" y="60" width="346" height="190" fill="var(--diagram-surface)" stroke="var(--status-progress)" stroke-width="1.4" stroke-dasharray="6 4" />
+        <text x="566" y="84" fill="var(--status-progress)" font-family="IBM Plex Mono, monospace" font-size="10">ROADMAP / NOT YET IMPLEMENTED [ ]</text>
+        <text x="566" y="108" fill="var(--text)" font-family="Manrope, sans-serif" font-size="14" font-weight="700">Planned Lab Phases</text>
+        <text x="566" y="134" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">1. OWASP Juice Shop container target</text>
+        <text x="566" y="156" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">2. Baseline attack demonstration</text>
+        <text x="566" y="178" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">3. Nginx Reverse Proxy + ModSecurity</text>
+        <text x="566" y="200" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">4. OWASP Core Rule Set (CRS)</text>
+        <text x="566" y="222" fill="var(--text-secondary)" font-family="IBM Plex Mono, monospace" font-size="11">5. Wazuh SIEM log integration</text>
+      </svg>
+    )
+  }
+
+  <figcaption>
+    System architecture diagram derived directly from verified repository code and documentation.
+  </figcaption>
+</figure>

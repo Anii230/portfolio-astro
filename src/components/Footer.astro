@@ -1,0 +1,107 @@
+---
+import { siteConfig, getSortedProjects } from '../data/site';
+
+const projects = getSortedProjects();
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="border-t border-[var(--border)] bg-[var(--bg-elevated)]/55 mt-20">
+  <div class="container-grid py-12 md:py-16">
+    <div class="grid grid-cols-1 gap-10 md:grid-cols-12">
+      <!-- Identity Column -->
+      <div class="md:col-span-5 space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex h-7 w-7 items-center justify-center border border-[var(--border-strong)] bg-[var(--bg)] font-mono text-xs font-semibold">
+            {siteConfig.shortMark}
+          </span>
+          <div>
+            <p class="text-sm font-semibold text-[var(--text)]">{siteConfig.name}</p>
+            <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+              B.Tech IT · NMIMS MPSTME (2024–2027)
+            </p>
+          </div>
+        </div>
+        <p class="max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
+          Engineering portfolio documenting applied research in AI/ML, explainable NLP,
+          cryptography, backend API architecture, and Linux security infrastructure.
+        </p>
+        <div class="pt-1 flex flex-wrap items-center gap-4 font-mono text-xs">
+          <a
+            href={`mailto:${siteConfig.email}`}
+            class="text-[var(--text)] hover:text-[var(--accent)] underline underline-offset-4 decoration-[var(--border-strong)]"
+          >
+            {siteConfig.email}
+          </a>
+        </div>
+      </div>
+
+      <!-- Navigation Column -->
+      <div class="md:col-span-3 space-y-3">
+        <h2 class="eyebrow">Directory</h2>
+        <ul class="space-y-2 text-sm">
+          {
+            siteConfig.navigation.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="inline-flex items-center gap-2 text-[var(--text-secondary)] hover:text-[var(--accent)] no-underline transition-colors"
+                >
+                  <span class="font-mono text-[11px] text-[var(--text-muted)]">{item.index}</span>
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Projects & Profiles Column -->
+      <div class="md:col-span-4 space-y-3">
+        <h2 class="eyebrow">Projects & Profiles</h2>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
+          {
+            projects.map((p) => (
+              <li>
+                <a
+                  href={`/projects/${p.slug}`}
+                  class="text-[var(--text-secondary)] hover:text-[var(--accent)] no-underline transition-colors"
+                >
+                  {p.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="pt-3 border-t border-[var(--border)] flex flex-wrap gap-4 font-mono text-xs">
+          <a
+            href={siteConfig.social.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[var(--text)] hover:text-[var(--accent)] no-underline"
+          >
+            GitHub ↗
+          </a>
+          <a
+            href={siteConfig.social.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-[var(--text)] hover:text-[var(--accent)] no-underline"
+          >
+            LinkedIn ↗
+          </a>
+          <a
+            href="/sitemap-index.xml"
+            class="text-[var(--text-muted)] hover:text-[var(--text)] no-underline"
+          >
+            Sitemap
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 pt-6 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 font-mono text-xs text-[var(--text-muted)]">
+      <p>© {currentYear} {siteConfig.name}. Built with Astro, TypeScript, MDX & Tailwind CSS.</p>
+      <p>Static-first architecture · Light & Dark editorial tokens</p>
+    </div>
+  </div>
+</footer>

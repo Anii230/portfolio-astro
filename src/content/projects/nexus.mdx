@@ -1,0 +1,119 @@
+---
+slug: "nexus"
+title: "Nexus"
+subtitle: "RSS ingestion, local spaCy/VADER NLP enrichment, 18-category taxonomy classification, and LangGraph multi-article synthesis."
+priority: 4
+role: "Backend & NLP Systems Engineer"
+timeframe: "March 2026"
+stack:
+  - "FastAPI & Uvicorn"
+  - "SQLAlchemy & SQLite"
+  - "feedparser"
+  - "spaCy (en_core_web_sm)"
+  - "VADER Sentiment"
+  - "LangGraph & Groq SDK"
+  - "Next.js 16 & TypeScript"
+keyMetrics:
+  - label: "Feed Sources"
+    value: "12 RSS URLs"
+    note: "5 Indian & tech publishers + NewsAPI fallback"
+  - label: "Canonical Taxonomy"
+    value: "18 categories"
+    note: "Multi-label regex rules with provenance tracking"
+  - label: "API Surface"
+    value: "13 endpoints"
+    note: "Keyset-paginated feeds, briefings, arcs, chat"
+  - label: "Test Coverage"
+    value: "110 tests"
+    note: "85 backend unittest + 25 frontend Vitest"
+---
+
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+## 1. Project Overview
+
+**NEXUS** (*News Exploration & Understanding System*) is a full-stack news-intelligence application built for the Avataar.ai × Economic Times Hackathon 2026 (Track 8). It pairs a **FastAPI + SQLite** ingestion and NLP backend (`Anii230/Nexusv2`) with a **Next.js App Router** reader frontend.
+
+Rather than training custom neural models or claiming fact-checking capabilities, NEXUS takes a practical **hybrid systems approach**: deterministic RSS ingestion and rule-based multi-label taxonomy classification, lightweight local NLP (spaCy NER + VADER sentiment) executed at zero API cost during ingestion, and bounded Groq LLM synthesis orchestrated through a three-node LangGraph pipeline.
+
+## 2. Problem Statement & Objectives
+
+Financial and technology readers face repetitive coverage across outlets—multiple articles reporting different fragments of the same policy decision or market move. NEXUS was built to:
+
+- Normalize multi-publisher RSS streams into a unified, deduplicated SQLite store.
+- Enrich incoming items locally with named entities, sentiment labels, and transparent topic categories without per-article LLM calls.
+- Expose clean keyset-paginated feed endpoints alongside on-demand multi-article briefing synthesis and entity-grouped Story Arc views.
+
+<ArchitectureDiagram slug="nexus" />
+
+## 3. Backend Architecture & Feed Behaviour
+
+The FastAPI backend (`backend/main.py`) initializes SQLite tables via SQLAlchemy lifespan hooks (`Base.metadata.create_all` followed by `backfill_categories(db)`), wraps unexpected failures in `UnhandledErrorMiddleware`, and maps upstream Groq provider failures into structured HTTP status codes (`504` timeout, `429` rate limit, `502/503` upstream).
+
+### RSS Ingestion & Deduplication (`fetcher.py` & `routers/feed.py`)
+
+- **Feed Discovery:** Iterates **12 configured RSS URLs** across five publishers (Economic Times, Mint, Inc42, NDTV Profit, plus optional NewsAPI fallback when RSS returns fewer than 10 items).
+- **Deduplication & Normalization:** Each item's primary key is an exact `md5(url)`. Existing rows are skipped, and summaries are stored up to 500 characters (`content` mirrors the RSS summary; full publisher HTML scraping is not performed).
+- **Ingestion Lifecycle:** On `GET /feed/` without a pagination cursor, `_maybe_ingest` acquires a non-blocking throttle lock, fetches and enriches new items, and commits them in a single SQLAlchemy transaction alongside `ArticleCategory` rows.
+
+### Feed Endpoints & Personalization Behaviour
+
+| Endpoint | Retrieval & Ordering Behaviour | Notes from Codebase |
+| --- | --- | --- |
+| `GET /feed/` | Triggers throttled RSS ingestion (`_maybe_ingest`) and returns chronological keyset-paginated entries (`published_at DESC, id DESC`, default `12`, max `50` per page, or `30` in feed views). | Cursor-validated (`_encode_cursor` / `_decode_cursor`) so infinite scroll does not shift under new ingestion. |
+| `GET /feed/personalised` | Resolves user/query category IDs via `_resolve_categories`, filters via SQL `EXISTS` against `article_categories`, and returns chronologically paginated entries. | Acts as a deterministic multi-category filter over persisted taxonomy labels rather than an LLM ranker. |
+| `POST /briefing/` | Selects a focus article + up to 6 same-category articles (or 15 recent articles), runs the 3-node LangGraph pipeline, and synthesizes up to 8 articles via Groq (`openai/gpt-oss-120b`). | Implements truncation detection (`finish_reason == "length"`) with one automatic shorter retry. |
+
+## 4. Local NLP, Taxonomy & LangGraph Pipeline
+
+1. **Statistical NER (`enricher.py`):** Loads `spacy.load("en_core_web_sm")` at import time and extracts unique `ORG`, `PERSON`, `GPE`, and `PRODUCT` entities (capped at 10 per article) from `headline + summary[:1000]`.
+2. **Lexical Sentiment (`enricher.py`):** Runs VADER `SentimentIntensityAnalyzer` on the same text, mapping `compound >= 0.05` to `positive`, `<= -0.05` to `negative`, and intermediate values to `neutral`.
+3. **18-Category Rule-Based Taxonomy (`taxonomy.py` & `categorization.py`):** Defines 18 canonical categories (including `business-economy`, `markets-investing`, `artificial-intelligence`, `cybersecurity`, `india-news`, etc.) using word-boundary regexes and `LEGACY_ALIASES`. Multi-label assignments preserve provenance (`legacy`, `keyword`, `legacy+keyword`, or `manual`).
+4. **LangGraph Orchestration (`agents/graph.py`):** Connects `enrichment_node -> ranking_node -> synthesis_node` over a typed `NewsState`. The heuristic `ranking_node` scores articles by category weight, topic substrings, sentiment boost, and entity overlap before bounded Groq prompt synthesis.
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
+  <figure class="my-0">
+    <img
+      src="/images/projects/nexus-architecture-diagram.webp"
+      alt="System architecture diagram from Nexusv2 repository showing Next.js frontend, FastAPI routers, LangGraph pipeline, and SQLite persistence"
+      width="1200"
+      height="1321"
+      loading="lazy"
+      decoding="async"
+    />
+    <figcaption>
+      Full-stack architecture diagram from <code>Nexusv2/mermaid-diagram.png</code>.
+    </figcaption>
+  </figure>
+
+  <figure class="my-0">
+    <img
+      src="/images/projects/nexus-nlp-pipeline.webp"
+      alt="NLP pipeline diagram from Nexusv2 repository illustrating ingestion, spaCy NER, VADER sentiment, and Groq synthesis"
+      width="1280"
+      height="1202"
+      loading="lazy"
+      decoding="async"
+    />
+    <figcaption>
+      NLP enrichment and synthesis pipeline diagram from <code>Nexusv2/nlp.png</code>.
+    </figcaption>
+  </figure>
+</div>
+
+## 5. Engineering Audit & Honest Scope
+
+A comprehensive read-only engineering audit (`project.md`) was written inside the repository to separate verified behaviour from hackathon marketing overclaims:
+
+- **What Is Substantially Engineered:** Real local spaCy NER and VADER scoring, deterministic multi-label taxonomy with provenance, SQL keyset pagination, Groq error classification, truncation recovery, and **110 automated tests** (`85` backend + `25` frontend Vitest tests).
+- **What Is Qualified or Scaffolded:**
+  - *Personalised Feed vs. Briefing Ranking:* `GET /feed/personalised` is a strict SQL category filter in chronological order; the heuristic `ranking_agent.py` is only executed inside `/briefing/`.
+  - *Attention Tracking:* `/attention/` and `recordAttention` exist in backend and client API definitions, but the frontend does not yet invoke `recordAttention` (`attention_signals` remains unpopulated).
+  - *Article Depth & Chat:* Ingestion stores RSS headline + summary (up to 500 chars) rather than scraping full article bodies, and `/chat/` performs fixed-context prompting rather than vector RAG or multi-turn memory.
+  - *Story Arcs:* Computed at request time by grouping exact entity strings across the latest 60 articles rather than persistent cross-day entity resolution.
+
+## 6. Future Improvements
+
+- Wire frontend dwell/scroll/click telemetry to `/attention/` and incorporate learned category weights directly into `/feed/personalised` scoring.
+- Add full-text readability extraction, entity normalization/linking (merging e.g. `US` and `United States`), and a labelled evaluation set for taxonomy precision/recall.
+- Introduce SQLite briefing caching and persistent chat history with Alembic schema migrations.

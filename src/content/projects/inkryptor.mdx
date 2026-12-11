@@ -1,0 +1,103 @@
+---
+slug: "inkryptor"
+title: "Inkryptor"
+subtitle: "Separated authenticated credential encryption and RGB-LSB PNG steganography across a Python CLI and Gradio demonstration."
+priority: 2
+role: "Sole Author & Developer"
+timeframe: "2026"
+stack:
+  - "Python"
+  - "cryptography (Fernet + PBKDF2-HMAC-SHA256)"
+  - "bcrypt"
+  - "Pillow (PIL)"
+  - "Gradio"
+  - "Rich & Click"
+  - "pytest"
+keyMetrics:
+  - label: "KDF"
+    value: "600,000 iter"
+    note: "PBKDF2-HMAC-SHA256 with 16-byte random salt"
+  - label: "Stego Header"
+    value: "8 bytes"
+    note: "4B magic marker (INKR) + uint32 length"
+  - label: "Cover Format"
+    value: "Lossless PNG"
+    note: "1 bit per RGB channel byte"
+  - label: "Test Modules"
+    value: "4 suites"
+    note: "Auth, crypto, steganography, end-to-end pipeline"
+---
+
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+## 1. Project Overview
+
+**Inkryptor** is a cybersecurity and Python engineering project that stores encrypted credential records inside lossless PNG images. It is implemented as a modular Python package (`inkryptor/`) powering both a local Rich/Click CLI (`main.py`) and an interactive Gradio web demonstration (`app.py`, hosted on Hugging Face Spaces).
+
+The central architectural principle of Inkryptor is **strict separation between cryptography and steganography**: encryption provides confidentiality and tamper detection, while least-significant-bit (LSB) embedding only conceals where those encrypted bytes reside.
+
+## 2. Problem Statement & Motivation
+
+Educational steganography scripts frequently conflate "hiding data in pixels" with "securing data." Raw plaintext embedded into image LSBs can be trivially recovered by any extraction script, and lossy image formats (such as JPEG) silently corrupt embedded bits upon recompression.
+
+Inkryptor was built to demonstrate a disciplined engineering pipeline:
+
+- Derive strong keys per operation rather than passing raw passwords as keys.
+- Enforce authenticated encryption so ciphertext tampering or wrong passwords fail explicitly.
+- Frame payloads cleanly inside lossless RGB channels with strict capacity and integrity checks.
+- Provide automated verification and unit tests across every boundary.
+
+<ArchitectureDiagram slug="inkryptor" />
+
+## 3. Six-Stage Credential Protection Workflow
+
+1. **Credential Input:** The user supplies structured credential records (`Service`, optional `Username / email`, and `Password`) along with a master password. The Gradio demo supports up to eight records per operation using built-in cover images or user uploads.
+2. **Key Derivation & Encryption (`inkryptor/crypto.py`):** Rather than using the password directly, `encrypt_data()` generates a fresh **16-byte random salt** (`os.urandom(16)`) and derives a 32-byte key via **PBKDF2-HMAC-SHA256** at **600,000 iterations**. The serialized JSON payload is encrypted using **Fernet** (AES-128-CBC + HMAC-SHA256 authentication) and wrapped in a versioned JSON envelope (`format: "inkryptor"`, `version: 1`, `kdf`, `iterations`, `salt`, `ciphertext`).
+3. **Steganographic Framing & Embedding (`inkryptor/embed.py`):** Before touching pixels, the encoder constructs an **8-byte big-endian header** (`>4sI`) consisting of the magic bytes `INKR` and the payload byte length. Each bit of the framed payload is written sequentially into the least significant bit (`(pixel_byte & 0xFE) | bit`) of RGB channel bytes.
+4. **Lossless PNG Output:** The modified RGB pixel buffer is written strictly to a `.png` file (rejecting non-`.png` extensions, overwriting the cover image, or images exceeding `40,000,000` pixels or lacking sufficient bit capacity). Lossless compression ensures exact LSB preservation.
+5. **Retrieval (`inkryptor/extract.py`):** During extraction, the reader scans RGB LSBs in identical order, validates the `INKR` magic marker and declared length, and reconstructs the exact JSON envelope bytes.
+6. **Key Re-derivation & Decryption:** `decrypt_data()` validates the envelope bounds (`100,000 <= iterations <= 2,000,000`), re-derives the Fernet key using the embedded salt and user-supplied password, and verifies the HMAC before returning the plaintext dictionary. Wrong passwords or modified ciphertexts raise `DecryptionError`.
+
+## 4. Encryption vs. Steganographic Concealment
+
+Inkryptor explicitly separates two mechanisms that serve different threat models:
+
+| Layer | Purpose | Mechanism in Inkryptor | What Happens If Bypassed / Broken |
+| --- | --- | --- | --- |
+| **Encryption** | Confidentiality & integrity | PBKDF2-HMAC-SHA256 (600k iter) + Fernet authenticated encryption | Without this, anyone finding the LSB stream reads plaintext credentials |
+| **Steganography** | Concealment of existence | `INKR` header + 1-bit-per-channel RGB LSB in lossless PNG | Statistical steganalysis may detect embedding, but ciphertext remains protected |
+| **Local CLI Auth** | Terminal access gate | `bcrypt` hash + 12-char password policy + 3-attempt limit (`auth.py`) | Separate from payload keys; web demo omits local hash storage |
+
+## 5. Verification & Cover Assets
+
+The Gradio web interface includes a **Verify image** diagnostic routine that validates:
+- PNG structural integrity and `INKR` framing extraction,
+- Secondary RGB-LSB read-back consistency,
+- JSON envelope schema validation and Fernet authentication, and
+- A controlled **in-memory ciphertext tampering test** confirming that flipping ciphertext bytes triggers Fernet rejection without altering the uploaded file.
+
+<figure>
+  <img
+    src="/images/projects/inkryptor-cover-sample.webp"
+    alt="Sample lossless cover image from Inkryptor assets/sample_images/astronaut.png used for RGB-LSB payload embedding"
+    width="1000"
+    height="518"
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>
+    Built-in sample cover image (<code>assets/sample_images/astronaut.png</code>) available in the Inkryptor Gradio demonstration for testing RGB-LSB capacity and lossless PNG round-trips.
+  </figcaption>
+</figure>
+
+## 6. Engineering Challenges & Testing
+
+- **Capacity & Decompression Bomb Guards:** `embed.py` enforces `MAX_IMAGE_PIXELS = 40,000,000`, catches `Image.DecompressionBombWarning` as an error, and computes exact available capacity (`(width * height * 3 - 64) // 8` bytes) before encoding so payloads never silently truncate.
+- **Automated Test Coverage:** Four dedicated test suites under `tests/` (`test_auth.py`, `test_crypto.py`, `test_steganography.py`, `test_pipeline.py`) verify password complexity, PBKDF2/Fernet failure modes, bit-level LSB framing, and full CLI/library round-trips via `pytest`.
+
+## 7. Limitations & Future Improvements
+
+- **Educational Scope:** Explicitly documented as an educational cybersecurity tool, not an audited production password manager; no password recovery exists if the master password is lost.
+- **Sensitivity to Image Processing:** Resizing, cropping, social-media re-encoding, or converting the output PNG to JPEG destroys the embedded LSB stream.
+- **Custom Format Interoperability:** Because Inkryptor uses its own `INKR` RGB-LSB framing, third-party tools such as Steghide or Stegseek cannot extract its payloads.
+- **Future Directions:** Adaptive LSB placement using PRNG pixel permutation seeded from a secondary derivation key to improve resistance against sequential chi-square steganalysis.

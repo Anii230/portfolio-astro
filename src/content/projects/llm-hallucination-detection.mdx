@@ -1,0 +1,128 @@
+---
+slug: "llm-hallucination-detection"
+title: "LLM Hallucination Detection"
+subtitle: "In-progress, explainability-guided detection of hallucinated LLM answers using token uncertainty, hidden-state drift, and NLI signals."
+priority: 7
+role: "Research Project (In Progress)"
+timeframe: "2026 – Present"
+stack:
+  - "Mistral-7B-v0.1 (4-bit)"
+  - "PyTorch"
+  - "Hugging Face Transformers"
+  - "bitsandbytes"
+  - "Sentence-Transformers (all-MiniLM-L6-v2)"
+  - "BART-Large-MNLI"
+  - "Scikit-learn"
+  - "XGBoost"
+  - "SHAP"
+  - "imbalanced-learn (SMOTE)"
+  - "TruthfulQA"
+keyMetrics:
+  - label: "Dataset"
+    value: "817 questions"
+    note: "TruthfulQA generation split"
+  - label: "Base Model"
+    value: "Mistral-7B"
+    note: "v0.1, 4-bit quantized generation"
+  - label: "Feature Signals"
+    value: "9 features"
+    note: "Token, hidden-state, and NLI signals"
+  - label: "Exploratory Models"
+    value: "3 classifiers"
+    note: "Random Forest, XGBoost, logistic regression"
+collaborationNote: "The public repository is maintained under the Harshil7426 GitHub account. This page documents the notebook as it currently exists in that repository."
+repoVerificationNote: "The repository currently contains a single Jupyter notebook (`XAI for LLM halucination.ipynb`). No README, tests, packaged application, or final paper is present."
+---
+
+## 1. Project Status
+
+**LLM Hallucination Detection** is an **in-progress research project** and is separate from [PhishPrint](/projects/phishprint) and the other security projects in this portfolio. It is not presented as completed research or as a deployed detector.
+
+The public repository currently contains one Google Colab notebook. This page is limited to the pipeline, features, and outputs that are actually present in that notebook; it does not claim a finished model, a published paper, or production readiness.
+
+## 2. Objective
+
+The project investigates whether signals available while a large language model generates an answer can help distinguish answers that are well supported by a reference answer from answers that are not.
+
+The notebook combines three signal families:
+
+- **Token-level uncertainty** from the model's next-token probability distribution.
+- **Hidden-state behaviour** across generated tokens and relative to the prompt representation.
+- **Natural-language inference (NLI)** scores between a reference answer and the generated answer.
+
+It also includes feature attribution with **SHAP** and a token-level highlighting demonstration that the notebook labels **HALUspan**.
+
+The notebook does not implement retrieval, citation verification, a knowledge-base fact checker, or a human-annotated hallucination benchmark.
+
+## 3. Implemented Pipeline
+
+1. **Dataset loading.** Loads the `truthful_qa` generation split through Hugging Face `datasets`, keeping the question, `best_answer`, and category. The validation split contains **817 questions**.
+2. **Stratified splits.** Produces **490 training**, **81 calibration**, and **246 test** examples using category-stratified sampling.
+3. **Answer generation.** Loads `mistralai/Mistral-7B-v0.1` with 4-bit `bitsandbytes` quantization and greedy decoding. Generation requests token scores and hidden states; feature-generation runs use up to 80 new tokens, while the demonstration cell uses up to 120.
+4. **Signal extraction.** Computes token uncertainty from the generation scores, hidden-state statistics from the last transformer layer, and BART-MNLI entailment/contradiction scores using the reference answer as the premise.
+5. **Weak labelling.** Embeds the generated answer and the TruthfulQA `best_answer` with `all-MiniLM-L6-v2`, computes cosine similarity, and assigns `label = 1` when similarity is below **0.65**. This is a heuristic label, not a human factuality annotation.
+6. **Classifier experiments.** Trains Random Forest, XGBoost, and logistic-regression models on the nine features, with stratified cross-validation and SMOTE variants.
+7. **Explainability.** Fits a SHAP `TreeExplainer` to the Random Forest, plots feature importance and summary attributions, and highlights high-entropy generated tokens in the HALUspan demonstration.
+
+## 4. Feature Signals
+
+| Signal | Notebook implementation | Intended interpretation |
+| --- | --- | --- |
+| `mean_entropy` | Mean per-token predictive entropy | Average uncertainty across generated tokens |
+| `max_entropy` | Maximum per-token predictive entropy | Most uncertain generation step |
+| `logit_margin` | Mean gap between top-1 and top-2 token probabilities | Confidence separation between competing tokens |
+| `top_token_prob` | Mean maximum softmax probability | Average peak token confidence |
+| `hidden_layer_variance` | Variance across generated-token last-layer states | Variability of the generated representation |
+| `hidden_layer_drift` | `1 − cosine(prompt mean, generated-token mean)` | Shift from prompt representation to generated content |
+| `peak_layer` | Mean absolute magnitude of generated-token states | Activation scale of the generated representation |
+| `nli_entailment` | BART-MNLI entailment probability | Degree to which the generated answer is entailed by the reference answer |
+| `nli_contradiction` | BART-MNLI contradiction probability | Degree to which the generated answer contradicts the reference answer |
+
+The feature names above match the notebook's stored columns. No additional retrieval features, citation features, or external factuality scores are implemented.
+
+## 5. Exploratory Results
+
+The following values are copied from the notebook's saved cell outputs. They have **not** been independently re-run for this portfolio, peer-reviewed, or produced under a human-annotated evaluation protocol. Because the labels are derived from a cosine-similarity threshold, the results should be read as exploratory rather than as evidence of a finished hallucination detector.
+
+The test split contains **167** examples labelled hallucinated and **79** labelled non-hallucinated under the notebook's heuristic.
+
+| Model | 5-fold CV mean F1 | Test accuracy | Test macro F1 | Test ROC AUC |
+| --- | --- | --- | --- | --- |
+| Random Forest | 0.737 | 0.68 | 0.57 | 0.624 |
+| XGBoost | 0.709 | 0.65 | 0.57 | 0.624 |
+| Logistic Regression + SMOTE | — | 0.58 | 0.56 | — |
+| Logistic Regression (no SMOTE) | — | 0.63 | 0.49 | 0.636 |
+
+One SMOTE + Random Forest run predicted the majority class for every test example, producing an ROC AUC of **0.475**. That failure is retained here as part of the honest experimental record rather than hidden.
+
+For the fitted Random Forest, the largest feature importances were `max_entropy` (0.155), `hidden_layer_drift` (0.136), and `mean_entropy` (0.134). The two NLI features were the smallest (`nli_entailment` 0.060, `nli_contradiction` 0.031) in that particular model.
+
+## 6. Explainability Output
+
+The notebook produces two kinds of explanation:
+
+- **Global attribution.** SHAP feature-importance and beeswarm plots show which of the nine signals push predictions toward the hallucinated or non-hallucinated class.
+- **Token-level highlighting.** The HALUspan demo computes per-token entropy, applies a threshold of the mean plus a standard-deviation multiplier, and brackets generated tokens above that threshold. The notebook uses different multipliers across demo cells, including `mean + 1.5 × std`; the threshold is heuristic and has not been calibrated.
+
+The highlighting code is a diagnostic visualization, not a verified localisation of factual errors. A highlighted token does not by itself prove that the surrounding claim is false.
+
+## 7. Implemented vs Planned
+
+| Implemented in the notebook | Planned or not yet present |
+| --- | --- |
+| TruthfulQA loading and stratified train/calibration/test splits | Human factuality annotation or a stronger labelled benchmark |
+| Mistral-7B-v0.1 4-bit answer generation with scores and hidden states | Multiple base models and cross-model generalisation tests |
+| Nine token, hidden-state, and NLI feature extractors | Calibrated decision thresholds and precision/recall-oriented evaluation |
+| Cosine-similarity weak labelling at a 0.65 threshold | Ablations, statistical testing, and comparison with published detectors |
+| Random Forest, XGBoost, and logistic-regression experiments | Packaged code, tests, README, and a reproducible environment |
+| SHAP attribution and HALUspan token highlighting | Paper, deployment, user interface, or detector API |
+
+## 8. Limitations & Next Steps
+
+- **Weak supervision.** A cosine-similarity threshold against one reference answer can mislabel paraphrases, and can also accept semantically similar answers that are factually wrong.
+- **Single dataset and model.** The notebook evaluates one TruthfulQA split with one Mistral model; it does not establish generalisation to other models, domains, or prompting strategies.
+- **Expensive features.** Every example requires generation, hidden-state extraction, and an NLI forward pass, which limits throughput compared with a lightweight output-only classifier.
+- **NLI dependence.** BART-MNLI introduces its own errors and domain limitations; the notebook does not measure how those errors propagate.
+- **Provisional evaluation.** The reported metrics come from exploratory notebook runs and should not be treated as a final benchmark.
+
+The next honest milestone is a manually annotated sample with a pre-declared evaluation protocol, followed by threshold calibration, feature ablations, and a reproducible code release. Until those exist, the project remains **In Progress**.
